@@ -1,0 +1,2377 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sistem Sensor Automatik • SMK Banggi</title>
+  
+  <!-- Progressive Web App (PWA) Meta & Manifest -->
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/svg+xml" href="./icon.svg">
+  <link rel="apple-touch-icon" href="./icon.svg">
+  <meta name="theme-color" content="#38BDF8">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="SMKB SEGAK">
+
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700;900&family=JetBrains+Mono:wght@400;600;800&family=Inter:wght@400;500;600;700&display=swap');
+
+    :root {
+      --bg-base: #000000;
+      --surface-shell: #0A0A0C;
+      --surface-card: #141416;
+      --surface-card-hover: #1A1A1E;
+      --surface-inner: #0E0E12;
+      --border-subtle: #1E1E24;
+      --border-highlight: #2A2A33;
+      --text-primary: #FFFFFF;
+      --text-muted: #7A7A85;
+      --text-sub: #A3A3B0;
+      --accent-sky: #38BDF8;
+      --accent-lime: #38BDF8;
+      --accent-lime-text: #000000;
+      --accent-orange: #FF842B;
+      --accent-orange-text: #FFFFFF;
+      --capsule-empty: #0C0C0E;
+    }
+
+    body.theme-light {
+      --bg-base: #EFEFEF;
+      --surface-shell: #FFFFFF;
+      --surface-card: #F6F7F9;
+      --surface-card-hover: #ECEEF2;
+      --surface-inner: #E5E7EB;
+      --border-subtle: #E2E4E9;
+      --border-highlight: #CBD0D8;
+      --text-primary: #0F172A;
+      --text-muted: #64748B;
+      --text-sub: #475569;
+      --accent-sky: #0284C7;
+      --accent-lime: #0284C7;
+      --accent-lime-text: #000000;
+      --accent-orange: #EA580C;
+      --accent-orange-text: #FFFFFF;
+      --capsule-empty: #E2E5EB;
+    }
+
+    body {
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+      font-family: 'Inter', sans-serif;
+      user-select: none;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .font-display { font-family: 'Space Grotesk', sans-serif; }
+    .font-mono-tabular { font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; }
+
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border-highlight); border-radius: 9999px; }
+
+    .dot-grid {
+      display: grid;
+      grid-template-columns: repeat(14, minmax(0, 1fr));
+      gap: 6px;
+    }
+  </style>
+</head>
+<body class="h-screen max-h-screen p-1.5 md:p-2.5 flex items-center justify-center overflow-hidden">
+
+  <!-- Main Outer Enclosure (Compact 100% Single-Screen Viewport) -->
+  <div class="w-full max-w-[1440px] h-[98vh] max-h-[98vh] bg-[var(--surface-shell)] border border-[var(--border-subtle)] rounded-[20px] md:rounded-[26px] p-3 md:p-4 shadow-2xl flex flex-col justify-between overflow-hidden transition-all">
+
+    <!-- Top Navigation Header -->
+    <header class="flex items-center justify-between gap-3 pb-1.5 border-b border-[var(--border-subtle)]">
+      
+      <!-- Brand & Navigation -->
+      <div class="flex items-center gap-3">
+        <!-- School Crest Monogram -->
+        <div class="w-9 h-9 rounded-full bg-white flex items-center justify-center text-black font-black text-xs tracking-tighter shadow-md flex-shrink-0">
+          <span class="font-display font-extrabold text-[11px]">SMKB</span>
+        </div>
+
+        <!-- Navigation Group -->
+        <nav class="flex items-center gap-1 bg-[var(--surface-card)] border border-[var(--border-subtle)] p-1 rounded-full">
+          <button id="navAnalyticsBtn" onclick="switchNav('analytics')" class="px-3 py-1.5 rounded-full text-[var(--text-muted)] hover:text-[var(--text-primary)] text-xs font-semibold tracking-wide flex items-center gap-1.5 transition">
+            <svg class="w-3.5 h-3.5 text-[#FF842B]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+            </svg>
+            <span>Analisis</span>
+          </button>
+
+          <button id="navStationsBtn" onclick="switchNav('stations')" class="px-3 py-1.5 rounded-full bg-[var(--surface-card-hover)] text-[var(--text-primary)] text-xs font-semibold tracking-wide flex items-center gap-1.5 border border-[var(--border-highlight)] transition">
+            <svg class="w-3.5 h-3.5 text-[#38BDF8]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 10V3L4 14h7v7l9-11h-7z" />
+            </svg>
+            <span>Modul Ujian</span>
+          </button>
+
+          <button id="navStudentsBtn" onclick="switchNav('students')" class="px-3 py-1.5 rounded-full text-[var(--text-muted)] hover:text-[var(--text-primary)] text-xs font-medium tracking-wide flex items-center gap-1.5 transition">
+            <svg class="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+            </svg>
+            <span>Rekod Pelajar</span>
+          </button>
+
+          <button id="navProtocolBtn" onclick="switchNav('protocol')" class="px-3 py-1.5 rounded-full text-[var(--text-muted)] hover:text-[var(--text-primary)] text-xs font-medium tracking-wide flex items-center gap-1.5 transition">
+            <svg class="w-3.5 h-3.5 text-[#38BDF8]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+            </svg>
+            <span>Prosedur</span>
+          </button>
+
+          <button id="navRecordsBtn" onclick="switchNav('records')" class="px-3 py-1.5 rounded-full text-[var(--text-muted)] hover:text-[var(--text-primary)] text-xs font-medium tracking-wide flex items-center gap-1.5 transition">
+            <svg class="w-3.5 h-3.5 text-[var(--text-muted)]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+            <span>Pangkalan Data</span>
+          </button>
+        </nav>
+      </div>
+
+      <!-- Right: Controls -->
+      <div class="flex items-center gap-2">
+        <!-- PWA Install Button (Appears when installable on phone/laptop) -->
+        <button id="pwaInstallBtn" onclick="installPWA()" class="hidden px-2.5 py-1 rounded-full bg-[#38BDF8] text-black font-bold text-xs flex items-center gap-1.5 transition active:scale-95 shadow-md">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+          <span>Pasang App</span>
+        </button>
+
+        <!-- Light / Dark Mode -->
+        <button onclick="toggleTheme()" id="themeToggleBtn" title="Tema Cerah/Gelap" class="w-8 h-8 rounded-full bg-[var(--surface-card)] border border-[var(--border-subtle)] flex items-center justify-center text-[var(--text-primary)] hover:border-[var(--border-highlight)] transition active:scale-95">
+          <svg id="themeIconSun" class="w-3.5 h-3.5 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" /></svg>
+          <svg id="themeIconMoon" class="w-3.5 h-3.5 block" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" /></svg>
+        </button>
+
+        <!-- Language Switcher BM / EN -->
+        <div class="flex items-center bg-[var(--surface-card)] border border-[var(--border-subtle)] p-0.5 rounded-full text-[11px] font-mono font-bold">
+          <button id="langBtnBM" onclick="setLanguage('ms')" class="px-2 py-0.5 rounded-full bg-[#38BDF8] text-black transition">BM</button>
+          <button id="langBtnEN" onclick="setLanguage('en')" class="px-2 py-0.5 rounded-full text-[var(--text-muted)] hover:text-[var(--text-primary)] transition">EN</button>
+        </div>
+
+        <!-- Module Selector (With 404 Guard) -->
+        <div class="px-3 py-1 rounded-full bg-[var(--surface-card)] border border-[var(--border-subtle)] text-xs font-mono-tabular flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-[#38BDF8] animate-pulse"></span>
+          <span class="text-[var(--text-muted)]">MODUL:</span>
+          <select id="deviceSelector" onchange="onDeviceModuleChange()" class="bg-transparent text-[var(--text-primary)] font-bold focus:outline-none cursor-pointer">
+            <option value="pushup" class="bg-[var(--surface-card)]">Tekan Tubi (5 Stesen)</option>
+            <option value="situp" class="bg-[var(--surface-card)]">Bangkit Tubi [Slot 2]</option>
+            <option value="shuttle" class="bg-[var(--surface-card)]">Lari Ulang Alik [Slot 3]</option>
+          </select>
+        </div>
+
+        <!-- Profile Chip -->
+        <div class="hidden md:flex items-center gap-2 pl-2 border-l border-[var(--border-subtle)]">
+          <div class="text-right">
+            <div class="text-[11px] font-bold text-[var(--text-primary)] leading-tight">Muhammad Amin</div>
+            <div class="text-[9px] text-[var(--text-muted)]">SMK Banggi</div>
+          </div>
+          <div class="w-7 h-7 rounded-full bg-[var(--surface-card)] border border-[var(--border-highlight)] flex items-center justify-center font-bold text-[10px] text-[#38BDF8]">
+            AR
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Sub-Header: Clean Streamlined Title & Filters -->
+    <div class="flex items-center justify-between gap-3 py-1">
+      <div class="flex items-center gap-3">
+        <h2 id="viewHeading" class="text-sm md:text-base font-black font-display tracking-tight text-[var(--text-primary)] uppercase">
+          MODUL AKTIVITI: TEKAN TUBI (5 STESEN IOT)
+        </h2>
+        <div class="hidden sm:flex items-center gap-1.5 text-[10px] font-mono">
+          <span class="px-2 py-0.5 rounded bg-[#38BDF8]/15 text-[#38BDF8] font-bold">SMK BANGGI</span>
+          <span class="px-2 py-0.5 rounded bg-[var(--surface-card)] text-[var(--text-muted)]">SEGAK 60S</span>
+          <span class="px-2 py-0.5 rounded bg-[#FF842B]/15 text-[#FF842B] font-bold">5x IOT PUCK AKTIF</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 text-xs">
+        <div class="px-3 py-1 rounded-full bg-[var(--surface-card)] border border-[var(--border-subtle)] text-[11px] font-medium text-[var(--text-sub)] flex items-center gap-1.5">
+          <span>Kohort:</span>
+          <select id="classFilterSelect" onchange="handleCohortChange()" class="bg-transparent text-[var(--text-primary)] font-bold focus:outline-none cursor-pointer">
+            <option value="5 Cemerlang" class="bg-[var(--surface-card)]">5 Cemerlang</option>
+            <option value="5 Amanah" class="bg-[var(--surface-card)]">5 Amanah</option>
+            <option value="4 Bestari" class="bg-[var(--surface-card)]">4 Bestari</option>
+          </select>
+        </div>
+
+        <button onclick="exportCSV()" class="px-3 py-1 rounded-full bg-[#38BDF8] hover:bg-[#0EA5E9] text-black text-[11px] font-bold uppercase tracking-wider flex items-center gap-1.5 transition active:scale-95">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+          <span>Eksport CSV</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- ================================================================= -->
+    <!-- VIEW: 404 - MODUL BELUM TERSEDIA (GUARD FOR REQUEST 5)           -->
+    <!-- ================================================================= -->
+    <div id="view404" class="hidden flex-1 flex flex-col items-center justify-center p-6 text-center my-auto">
+      <div class="max-w-md bg-[var(--surface-card)] border border-[var(--border-subtle)] rounded-3xl p-6 md:p-8 flex flex-col items-center shadow-2xl">
+        <div class="w-14 h-14 rounded-2xl bg-[#FF842B]/15 border border-[#FF842B]/30 flex items-center justify-center text-[#FF842B] font-display font-black text-2xl mb-3">
+          404
+        </div>
+        <h3 class="text-lg font-bold font-display uppercase tracking-tight text-[var(--text-primary)] mb-2" id="errModuleTitle">
+          MODUL BELUM TERSEDIA
+        </h3>
+        <p class="text-xs text-[var(--text-muted)] leading-relaxed mb-5" id="errModuleDesc">
+          Perkakasan IoT khusus untuk modul ini (Bangkit Tubi / Lari Ulang Alik) sedang dibangunkan untuk Fasa Seterusnya. Sistem kini dikunci pada Modul Tekan Tubi (5 Stesen) untuk mengelakkan ketidakpadanan telemetri.
+        </p>
+        <button onclick="restorePushupModule()" class="px-5 py-2.5 rounded-full bg-[#38BDF8] hover:bg-[#0EA5E9] text-black font-bold text-xs uppercase tracking-wider transition active:scale-95 flex items-center gap-2">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+          <span>KEMBALI KE MODUL TEKAN TUBI</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- ================================================================= -->
+    <!-- VIEW: STATIONS ARENA (PUSH-UP 5-SLOT IOT SYNCHRONIZED ARENA)      -->
+    <!-- ================================================================= -->
+    <div id="viewStations" class="flex-1 flex flex-col xl:flex-row gap-2.5 overflow-hidden py-0.5">
+
+      <!-- Left: 5 IoT Mat Cards -->
+      <div class="flex-1 flex flex-col gap-2 overflow-hidden justify-between">
+
+        <!-- Master Countdown Bar (Compact) -->
+        <div class="bg-[var(--surface-card)] border border-[var(--border-subtle)] rounded-2xl px-4 py-2 flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <div class="text-3xl md:text-4xl font-black font-display font-mono-tabular text-[var(--text-primary)] tracking-tight leading-none" id="stationClockDisplay">
+              00:60
+            </div>
+            <div class="border-l border-[var(--border-subtle)] pl-3">
+              <div class="text-[9px] font-mono tracking-wider uppercase text-[var(--text-muted)]" data-i18n="clockTitle">JAM SINKRONISASI 1 MINIT</div>
+              <div class="text-xs font-bold text-[#38BDF8]" id="stationClockStatus" data-i18n="statusReady">SEDIA • 5 PUCK IOT BERKUNCI</div>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button id="stationStartBtn" onclick="togglePushupSession()" class="px-6 py-2 rounded-full bg-[#38BDF8] hover:bg-[#0EA5E9] text-black font-bold text-xs uppercase tracking-wider transition active:scale-95 flex items-center gap-1.5 shadow-md">
+              <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z" clip-rule="evenodd"/></svg>
+              <span id="stationStartText" data-i18n="btnStart">MULA UJIAN 60S</span>
+            </button>
+
+            <button onclick="resetPushupSession()" class="px-4 py-2 rounded-full bg-[var(--surface-inner)] hover:bg-[var(--surface-card-hover)] text-[var(--text-sub)] hover:text-[var(--text-primary)] font-semibold text-xs uppercase tracking-wider transition active:scale-95">
+              RESET
+            </button>
+          </div>
+        </div>
+
+        <!-- IoT Connectivity Link Bar (Slim Line) -->
+        <div class="bg-[var(--surface-card)] border border-[var(--border-subtle)] rounded-xl px-3 py-1 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div class="flex items-center gap-2">
+            <div id="hwStatusDot" class="w-2.5 h-2.5 rounded-full bg-neutral-600 transition-colors"></div>
+            <div class="flex items-center gap-1.5 font-mono text-[11px]">
+              <span class="font-bold text-[var(--text-primary)]">ESP32 MASTER (STESEN 01)</span>
+              <span id="hwBadge" class="text-[9px] px-2 py-0.2 rounded bg-[var(--surface-inner)] text-[var(--text-muted)] font-bold">MOD SIMULASI</span>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <!-- Web Serial USB Button -->
+            <button id="btnConnectSerial" onclick="toggleWebSerial()" class="px-2.5 py-0.5 rounded-full bg-[var(--surface-inner)] hover:bg-[var(--surface-card-hover)] border border-[var(--border-highlight)] text-[10px] font-semibold text-[var(--text-primary)] flex items-center gap-1 transition active:scale-95">
+              <svg class="w-3 h-3 text-[#38BDF8]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+              <span id="btnConnectSerialText">Sambung USB</span>
+            </button>
+
+            <!-- Wi-Fi REST IP Poller -->
+            <div class="flex items-center bg-[var(--surface-inner)] border border-[var(--border-subtle)] rounded-full px-2 py-0.5">
+              <input id="espIpInput" type="text" value="192.168.4.1" placeholder="IP ESP32" class="bg-transparent text-[10px] font-mono text-[var(--text-primary)] px-1 w-24 focus:outline-none" />
+              <button id="btnConnectWifi" onclick="toggleWifiPolling()" class="px-2 py-0.5 rounded-full bg-[#38BDF8] text-black font-bold text-[9px] hover:bg-[#0EA5E9] transition active:scale-95">
+                Wi-Fi
+              </button>
+            </div>
+
+            <!-- Firebase Cloud Realtime Button -->
+            <button id="btnConnectFirebase" onclick="toggleFirebaseSync()" class="px-2.5 py-0.5 rounded-full bg-[var(--surface-inner)] hover:bg-[var(--surface-card-hover)] border border-[var(--border-highlight)] text-[10px] font-semibold text-[var(--text-primary)] flex items-center gap-1.5 transition active:scale-95">
+              <span id="firebaseDot" class="w-1.5 h-1.5 rounded-full bg-[#FF842B]"></span>
+              <span id="btnConnectFirebaseText">Firebase Cloud</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 5 Slots Grid: All Acting as IoT Pucks! (Stn 1 Span 2 + Stn 2-5 Span 1 = 6 Cols) -->
+        <div class="flex-1 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2 overflow-hidden" id="pushupSlotsContainer">
+          <!-- Rendered dynamically via JS -->
+        </div>
+
+      </div>
+
+      <!-- Right: Live Student Queue (REKOD GILIRAN PELAJAR - REQUEST 2) -->
+      <div class="w-full xl:w-[360px] bg-[var(--surface-card)] border border-[var(--border-subtle)] rounded-2xl p-3 flex flex-col justify-between overflow-hidden">
+        <div class="flex flex-col h-full overflow-hidden">
+          
+          <div class="flex items-center justify-between pb-2 border-b border-[var(--border-subtle)]">
+            <div class="flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-[#38BDF8] animate-pulse"></span>
+              <span class="text-xs font-bold uppercase tracking-wider text-[var(--text-primary)]">REKOD & STATUS PELAJAR</span>
+            </div>
+            <span id="queueProgressBadge" class="text-[9px] font-mono px-2 py-0.5 rounded bg-[var(--surface-inner)] text-[#38BDF8] font-bold">5 SEDANG UJI</span>
+          </div>
+
+          <!-- Quick Stats Counter -->
+          <div class="grid grid-cols-3 gap-1.5 my-2 font-mono text-[10px] text-center">
+            <div class="p-1 rounded-lg bg-[var(--surface-inner)] border border-[var(--border-subtle)]">
+              <div class="text-[var(--text-muted)] text-[8px] uppercase">SEDANG UJI</div>
+              <div class="font-bold text-[#38BDF8] text-xs" id="cntSedangUji">5</div>
+            </div>
+            <div class="p-1 rounded-lg bg-[var(--surface-inner)] border border-[var(--border-subtle)]">
+              <div class="text-[var(--text-muted)] text-[8px] uppercase">BELUM UJI</div>
+              <div class="font-bold text-[#FF842B] text-xs" id="cntBelumUji">5</div>
+            </div>
+            <div class="p-1 rounded-lg bg-[var(--surface-inner)] border border-[var(--border-subtle)]">
+              <div class="text-[var(--text-muted)] text-[8px] uppercase">SELESAI</div>
+              <div class="font-bold text-white text-xs" id="cntSelesai">0</div>
+            </div>
+          </div>
+
+          <!-- Student Queue List (Compact & Scrollable) -->
+          <div class="flex-1 overflow-y-auto space-y-1.5 pr-1 max-h-[290px]" id="studentQueueList">
+            <!-- Rendered dynamically via JS -->
+          </div>
+
+          <!-- Footer Summary -->
+          <div class="pt-2 border-t border-[var(--border-subtle)] mt-1.5 flex items-center justify-between text-[10px] font-mono">
+            <span class="text-[var(--text-muted)]">Kohort:</span>
+            <span class="text-[var(--text-primary)] font-bold" id="queueCompletionSummary">5 Cemerlang (10 Pelajar)</span>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ================================================================= -->
+    <!-- VIEW: ANALYTICS & RESEARCH VALIDATION                             -->
+    <!-- ================================================================= -->
+    <div id="viewAnalytics" class="flex flex-col xl:flex-row gap-5">
+
+      <!-- Left: Cohort Performance + Research Validation Table -->
+      <div class="flex-1 flex flex-col gap-5">
+
+        <!-- Top Two Analytical Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+
+          <!-- Card 1: Performance KPIs -->
+          <div class="bg-[var(--surface-card)] border border-[var(--border-subtle)] rounded-[24px] p-6 flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-[var(--text-sub)]" data-i18n="kpiCohortTitle">PRESTASI KESELURUHAN (1 MINIT)</span>
+              <button class="text-[var(--text-muted)] hover:text-[var(--text-primary)]">•••</button>
+            </div>
+
+            <div class="flex items-baseline gap-6 my-4">
+              <div>
+                <div class="flex items-center gap-1.5 text-xs text-[#38BDF8] font-semibold mb-0.5">
+                  <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M14.707 12.707a1 1 0 01-1.414 0L10 9.414l-3.293 3.293a1 1 0 01-1.414-1.414l4-4a1 1 0 011.414 0l4 4a1 1 0 010 1.414z" clip-rule="evenodd"/></svg>
+                  <span data-i18n="kpiAvgRepsLabel">PURATA ULANGAN</span>
+                </div>
+                <div class="text-4xl md:text-5xl font-black font-display text-[var(--text-primary)] tracking-tight" id="kpiAvgReps">30.4</div>
+                <div class="text-[11px] text-[var(--text-muted)] mt-0.5" data-i18n="kpiAvgRepsSub">Ulangan dikesan dalam 60s</div>
+              </div>
+
+              <div>
+                <div class="flex items-center gap-1.5 text-xs text-[#FF842B] font-semibold mb-0.5">
+                  <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
+                  <span data-i18n="kpiPassRateLabel">KETEPATAN SISTEM</span>
+                </div>
+                <div class="text-4xl md:text-5xl font-black font-display text-[var(--text-primary)] tracking-tight">98.1%</div>
+                <div class="text-[11px] text-[var(--text-muted)] mt-0.5" data-i18n="kpiErrorRateSub">Purata Ralat: 0.6 Ulangan (1.9%)</div>
+              </div>
+            </div>
+
+            <!-- Crisp Dual-Stroke Vector Sparkline -->
+            <div class="w-full h-12 pt-2">
+              <svg class="w-full h-full" viewBox="0 0 300 48" fill="none" preserveAspectRatio="none">
+                <path d="M0,32 Q30,12 60,26 T120,8 T180,36 T240,16 T300,24" stroke="#38BDF8" stroke-width="2.5" stroke-linecap="round" />
+                <path d="M0,42 Q40,36 80,44 T160,22 T220,40 T300,14" stroke="#FF842B" stroke-width="2" stroke-linecap="round" opacity="0.9" />
+              </svg>
+            </div>
+          </div>
+
+          <!-- Card 2: Cadence & Telemetry Matrix -->
+          <div class="bg-[var(--surface-card)] border border-[var(--border-subtle)] rounded-[24px] p-6 flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-[var(--text-sub)]" data-i18n="kpiTelemetryTitle">TELEMETRI SENSOR & KADAR IRAMA</span>
+              <button class="text-[var(--text-muted)] hover:text-[var(--text-primary)]">•••</button>
+            </div>
+
+            <div class="flex items-baseline gap-6 my-4">
+              <div>
+                <div class="flex items-center gap-1.5 text-xs text-[#38BDF8] font-semibold mb-0.5">
+                  <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M14.707 12.707a1 1 0 01-1.414 0L10 9.414l-3.293 3.293a1 1 0 01-1.414-1.414l4-4a1 1 0 011.414 0l4 4a1 1 0 010 1.414z" clip-rule="evenodd"/></svg>
+                  <span data-i18n="kpiCadenceLabel">PURATA TEMPO</span>
+                </div>
+                <div class="text-4xl md:text-5xl font-black font-display text-[var(--text-primary)] tracking-tight">1.7s</div>
+                <div class="text-[11px] text-[var(--text-muted)] mt-0.5" data-i18n="kpiCadenceSub">Masa Setiap Ulangan Lengkap</div>
+              </div>
+
+              <div>
+                <div class="flex items-center gap-1.5 text-xs text-[#FF842B] font-semibold mb-0.5">
+                  <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
+                  <span data-i18n="kpiContactLabel">PENGESANAN SENSOR</span>
+                </div>
+                <div class="text-4xl md:text-5xl font-black font-display text-[var(--text-primary)] tracking-tight">100%</div>
+                <div class="text-[11px] text-[var(--text-muted)] mt-0.5" data-i18n="kpiContactSub">Ketepatan Transduser Masa Nyata</div>
+              </div>
+            </div>
+
+            <div class="dot-grid mt-2" id="telemetryMatrix">
+              <!-- Rendered via JS -->
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Dapatan Kajian Empirical Validation Table -->
+        <div class="bg-[var(--surface-card)] border border-[var(--border-subtle)] rounded-[24px] p-6 flex flex-col justify-between">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-[var(--text-sub)]" data-i18n="researchTableTitle">DAPATAN KAJIAN • KEPUTUSAN VALIDASI SUBJEK (1 MINIT)</span>
+              <p class="text-[11px] text-[var(--text-muted)]" data-i18n="researchTableSub">Data perbandingan antara pengiraan manual penguji dan sistem sensor automatik (Kajian SMK Banggi)</p>
+            </div>
+            <span class="text-xs font-mono font-bold text-[#38BDF8] bg-[#38BDF8]/10 px-2.5 py-1 rounded-full">RALAT PURATA: 0.6 (1.9%)</span>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs font-mono-tabular">
+              <thead class="text-[var(--text-muted)] uppercase tracking-wider border-b border-[var(--border-subtle)]">
+                <tr>
+                  <th class="py-2.5 px-3">Subjek</th>
+                  <th class="py-2.5 px-3" data-i18n="thManual">Ulangan Manual (Penguji)</th>
+                  <th class="py-2.5 px-3" data-i18n="thSensor">Ulangan Sistem Sensor</th>
+                  <th class="py-2.5 px-3" data-i18n="thError">Perbezaan (Ralat)</th>
+                  <th class="py-2.5 px-3" data-i18n="thAcc">Ketepatan</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-[var(--border-subtle)]">
+                <tr class="hover:bg-[var(--surface-card-hover)]">
+                  <td class="py-2 px-3 font-bold text-[var(--text-primary)]">S1</td>
+                  <td class="py-2 px-3 text-[var(--text-sub)]">31</td>
+                  <td class="py-2 px-3 font-bold text-[#38BDF8]">32</td>
+                  <td class="py-2 px-3 text-[#FF842B]">1 ulangan</td>
+                  <td class="py-2 px-3 font-bold text-[var(--text-primary)]">96.8%</td>
+                </tr>
+                <tr class="hover:bg-[var(--surface-card-hover)]">
+                  <td class="py-2 px-3 font-bold text-[var(--text-primary)]">S2</td>
+                  <td class="py-2 px-3 text-[var(--text-sub)]">28</td>
+                  <td class="py-2 px-3 font-bold text-[#38BDF8]">29</td>
+                  <td class="py-2 px-3 text-[#FF842B]">1 ulangan</td>
+                  <td class="py-2 px-3 font-bold text-[var(--text-primary)]">96.4%</td>
+                </tr>
+                <tr class="hover:bg-[var(--surface-card-hover)]">
+                  <td class="py-2 px-3 font-bold text-[var(--text-primary)]">S3</td>
+                  <td class="py-2 px-3 text-[var(--text-sub)]">35</td>
+                  <td class="py-2 px-3 font-bold text-[#38BDF8]">35</td>
+                  <td class="py-2 px-3 text-[#38BDF8]">0 (Tepat)</td>
+                  <td class="py-2 px-3 font-bold text-[#38BDF8]">100.0%</td>
+                </tr>
+                <tr class="hover:bg-[var(--surface-card-hover)]">
+                  <td class="py-2 px-3 font-bold text-[var(--text-primary)]">S4</td>
+                  <td class="py-2 px-3 text-[var(--text-sub)]">24</td>
+                  <td class="py-2 px-3 font-bold text-[#38BDF8]">25</td>
+                  <td class="py-2 px-3 text-[#FF842B]">1 ulangan</td>
+                  <td class="py-2 px-3 font-bold text-[var(--text-primary)]">95.8%</td>
+                </tr>
+                <tr class="hover:bg-[var(--surface-card-hover)]">
+                  <td class="py-2 px-3 font-bold text-[var(--text-primary)]">S5</td>
+                  <td class="py-2 px-3 text-[var(--text-sub)]">30</td>
+                  <td class="py-2 px-3 font-bold text-[#38BDF8]">30</td>
+                  <td class="py-2 px-3 text-[#38BDF8]">0 (Tepat)</td>
+                  <td class="py-2 px-3 font-bold text-[#38BDF8]">100.0%</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="flex items-center justify-between pt-4 border-t border-[var(--border-subtle)] text-xs text-[var(--text-sub)] mt-3">
+            <span data-i18n="researchObjective">Objektif: Mengurangkan ralat manusia & menyediakan maklum balas masa nyata</span>
+            <span>Status: <strong class="text-[#38BDF8]" data-i18n="researchStatus">Sangat Boleh Dipercayai</strong></span>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Right: Hardware Puck Specifications (ACTUAL WORKING IOT PROTOTYPE - REQUEST 4) -->
+      <div class="w-full xl:w-[420px] bg-[var(--surface-card)] border border-[var(--border-subtle)] rounded-2xl p-4 flex flex-col justify-between overflow-hidden">
+        <div>
+          <div class="flex items-center justify-between pb-2.5 border-b border-[var(--border-subtle)]">
+            <span class="text-xs font-bold uppercase tracking-wider text-[var(--text-primary)]">SPESIFIKASI PERKAKASAN IOT SEBENAR</span>
+            <span class="text-[10px] font-mono-tabular text-[#38BDF8] font-bold">SMK BANGGI PUCK</span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5 my-3">
+            <div class="bg-[var(--surface-inner)] p-2.5 rounded-xl border border-[var(--border-subtle)]">
+              <div class="text-[9px] font-mono uppercase text-[var(--text-muted)]">DIMENSI PUCK IOT</div>
+              <div class="text-base font-black font-display text-[var(--text-primary)] mt-0.5">3.0 × 6.0 × 3.2 cm</div>
+              <div class="text-[9px] text-[var(--text-sub)]">Reka bentuk kompak lantai</div>
+            </div>
+            <div class="bg-[var(--surface-inner)] p-2.5 rounded-xl border border-[var(--border-subtle)]">
+              <div class="text-[9px] font-mono uppercase text-[var(--text-muted)]">BERAT PUCK</div>
+              <div class="text-base font-black font-display text-[#38BDF8] mt-0.5">&plusmn; 45 gram</div>
+              <div class="text-[9px] text-[var(--text-sub)]">Ringan & mudah alih</div>
+            </div>
+          </div>
+
+          <div class="space-y-1.5 mb-3 text-xs">
+            <div class="text-[10px] font-bold uppercase tracking-wider text-[var(--text-sub)] font-mono">SENIBINA KOMPONEN SEBENAR (PROTOTIP AKTIF)</div>
+            
+            <div class="p-2 rounded-lg bg-[var(--surface-inner)] border border-[var(--border-subtle)] flex items-center justify-between text-[11px]">
+              <span class="text-[var(--text-sub)]">1. Sensor Ultrasonik:</span>
+              <span class="text-[var(--text-primary)] font-mono font-bold text-[10px]">HC-SR04 (Trig: D5, Echo: D18)</span>
+            </div>
+            <div class="p-2 rounded-lg bg-[var(--surface-inner)] border border-[var(--border-subtle)] flex items-center justify-between text-[11px]">
+              <span class="text-[var(--text-sub)]">2. Mikropengawal Utama:</span>
+              <span class="text-[#38BDF8] font-mono font-bold text-[10px]">ESP32 DevKitC 38-Pin (CP2102)</span>
+            </div>
+            <div class="p-2 rounded-lg bg-[var(--surface-inner)] border border-[var(--border-subtle)] flex items-center justify-between text-[11px]">
+              <span class="text-[var(--text-sub)]">3. Paparan Digital Lantai:</span>
+              <span class="text-[var(--text-primary)] font-mono font-bold text-[10px]">0.96" I2C OLED (SSD1306 0x3C)</span>
+            </div>
+            <div class="p-2 rounded-lg bg-[var(--surface-inner)] border border-[var(--border-subtle)] flex items-center justify-between text-[11px]">
+              <span class="text-[var(--text-sub)]">4. Penggera Audio:</span>
+              <span class="text-[var(--text-primary)] font-mono font-bold text-[10px]">5V Active Buzzer (Pin D4)</span>
+            </div>
+            <div class="p-2 rounded-lg bg-[var(--surface-inner)] border border-[var(--border-subtle)] flex items-center justify-between text-[11px]">
+              <span class="text-[var(--text-sub)]">5. Keselamatan Biomekanik:</span>
+              <span class="text-[#FF842B] font-mono font-bold text-[10px]">Anti-Cheat (&lt;650ms Ditolak)</span>
+            </div>
+            <div class="p-2 rounded-lg bg-[var(--surface-inner)] border border-[var(--border-subtle)] flex items-center justify-between text-[11px]">
+              <span class="text-[var(--text-sub)]">6. Saluran Komunikasi:</span>
+              <span class="text-[#38BDF8] font-mono font-bold text-[10px]">Web Serial (USB) + Wi-Fi AP</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="pt-2 border-t border-[var(--border-subtle)] mt-2">
+          <button onclick="switchNav('stations')" class="w-full py-2.5 rounded-full bg-[#38BDF8] hover:bg-[#0EA5E9] text-black font-bold text-xs uppercase tracking-wider transition active:scale-95 flex items-center justify-center gap-1.5 shadow-md">
+            <span>BUKA MODUL UJIAN AKTIF (5 STESEN)</span>
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+          </button>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ================================================================= -->
+    <!-- VIEW: STUDENTS (DEDICATED PERSONAL RECORDS & PROFILES)            -->
+    <!-- ================================================================= -->
+    <div id="viewStudents" class="hidden flex flex-col xl:flex-row gap-5">
+
+      <div class="w-full xl:w-[380px] bg-[var(--surface-card)] border border-[var(--border-subtle)] rounded-[24px] p-6 flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between pb-3 border-b border-[var(--border-subtle)]">
+            <span class="text-xs font-bold uppercase tracking-wider text-[var(--text-primary)]" data-i18n="rosterTitle">DIREKTORI PELAJAR</span>
+            <span class="text-[11px] font-mono-tabular text-[#38BDF8]" id="rosterCountBadge">12 BERDAFTAR</span>
+          </div>
+
+          <div class="my-4">
+            <input type="text" id="rosterSearchInput" oninput="renderStudentDirectory()" placeholder="Cari nama pelajar..." class="w-full bg-[var(--surface-inner)] border border-[var(--border-subtle)] rounded-xl px-3.5 py-2 text-xs font-semibold text-[var(--text-primary)] focus:outline-none focus:border-[#38BDF8]">
+          </div>
+
+          <div class="space-y-2 max-h-[460px] overflow-y-auto pr-1" id="studentDirectoryList">
+            <!-- Rendered via JS -->
+          </div>
+        </div>
+      </div>
+
+      <div class="flex-1 bg-[var(--surface-card)] border border-[var(--border-subtle)] rounded-[24px] p-6 flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between pb-4 border-b border-[var(--border-subtle)]">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-[var(--text-sub)]" data-i18n="dossierTitle">REKOD KECERGASAN INDIVIDU</span>
+              <h3 id="dossierName" class="text-2xl font-black font-display text-[var(--text-primary)] mt-0.5">Adam Haris</h3>
+            </div>
+            <span id="dossierTier" class="text-xs font-bold px-3 py-1 rounded-full bg-[var(--surface-inner)] text-[var(--text-muted)] border border-[var(--border-subtle)] font-mono-tabular">BELUM UJI</span>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 my-5">
+            <div class="bg-[var(--surface-inner)] p-3.5 rounded-2xl border border-[var(--border-subtle)]">
+              <div class="text-[10px] font-mono-tabular uppercase text-[var(--text-muted)]" data-i18n="lblPb">REKOD TERBAIK (PB)</div>
+              <div class="text-3xl font-black font-display text-[#38BDF8] mt-1" id="dossierPB">--</div>
+              <div class="text-[10px] text-[var(--text-muted)]" data-i18n="lblRepsMin">Ulangan / Minit</div>
+            </div>
+
+            <div class="bg-[var(--surface-inner)] p-3.5 rounded-2xl border border-[var(--border-subtle)]">
+              <div class="text-[10px] font-mono-tabular uppercase text-[var(--text-muted)]" data-i18n="lblTempo">TEMPO ULANGAN</div>
+              <div class="text-3xl font-black font-display text-[var(--text-primary)] mt-1" id="dossierCadence">--</div>
+              <div class="text-[10px] text-[var(--text-muted)]" data-i18n="lblSpeedPerRep">Kelajuan setiap ulangan</div>
+            </div>
+
+            <div class="bg-[var(--surface-inner)] p-3.5 rounded-2xl border border-[var(--border-subtle)]">
+              <div class="text-[10px] font-mono-tabular uppercase text-[var(--text-muted)]" data-i18n="lblAccuracy">KETEPATAN SENTUHAN</div>
+              <div class="text-3xl font-black font-display text-[#FF842B] mt-1" id="dossierAccuracy">--</div>
+              <div class="text-[10px] text-[var(--text-muted)]">≤4.0 cm Dada di Lantai</div>
+            </div>
+
+            <div class="bg-[var(--surface-inner)] p-3.5 rounded-2xl border border-[var(--border-subtle)]">
+              <div class="text-[10px] font-mono-tabular uppercase text-[var(--text-muted)]" data-i18n="lblSegak">STATUS SEGAK</div>
+              <div class="text-3xl font-black font-display text-[var(--text-primary)] mt-1" id="dossierStatus">--</div>
+              <div class="text-[10px] text-[#38BDF8]" data-i18n="lblCleared">Sedia untuk Ujian</div>
+            </div>
+          </div>
+
+          <div class="my-5 p-4 rounded-2xl bg-[var(--surface-inner)] border border-[var(--border-subtle)]">
+            <div class="flex items-center justify-between text-xs mb-2">
+              <span class="text-[var(--text-sub)] font-semibold" data-i18n="progressionTitle">Perkembangan Ulangan (Ujian Terkini)</span>
+              <span class="text-[#38BDF8] font-mono-tabular font-bold">+18.5% Peningkatan</span>
+            </div>
+            <div class="w-full h-16 pt-2">
+              <svg class="w-full h-full" viewBox="0 0 400 50" fill="none" preserveAspectRatio="none">
+                <path d="M0,40 L100,32 L200,26 L300,16 L400,8" stroke="#38BDF8" stroke-width="3" stroke-linecap="round" />
+                <circle cx="100" cy="32" r="4" fill="#38BDF8" />
+                <circle cx="200" cy="26" r="4" fill="#38BDF8" />
+                <circle cx="300" cy="16" r="4" fill="#38BDF8" />
+                <circle cx="400" cy="8" r="5" fill="var(--text-primary)" />
+              </svg>
+            </div>
+          </div>
+
+          <div>
+            <div class="text-xs font-bold uppercase tracking-wider text-[var(--text-sub)] mb-2" data-i18n="trialsTitle">REKOD PERCUBAAN TEKAN TUBI</div>
+            <div class="space-y-1.5" id="dossierTrialsList">
+              <!-- Rendered via JS -->
+            </div>
+          </div>
+
+        </div>
+
+        <div class="pt-4 border-t border-[var(--border-subtle)] mt-6 flex justify-between items-center text-xs text-[var(--text-muted)]">
+          <span>ID: <strong class="text-[var(--text-primary)] font-mono" id="dossierId">MY-S01</strong></span>
+          <span>Cohort: <strong class="text-[var(--text-primary)]" id="dossierCohort">5 Cemerlang</strong></span>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ================================================================= -->
+    <!-- VIEW: PROSEDUR & TEKNIK TEKAN TUBI                                -->
+    <!-- ================================================================= -->
+    <div id="viewProtocol" class="hidden space-y-6">
+
+      <div class="bg-[var(--surface-card)] border border-[var(--border-subtle)] rounded-[24px] p-6">
+        <div class="flex items-center justify-between pb-3 border-b border-[var(--border-subtle)] mb-5">
+          <div>
+            <h3 class="text-lg font-bold font-display uppercase tracking-tight text-[var(--text-primary)]" data-i18n="protoAtoCTitle">3. TURUTAN PERGERAKAN TEKAN TUBI (A &rarr; B &rarr; C)</h3>
+            <p class="text-xs text-[var(--text-muted)]" data-i18n="protoAtoCSub">Satu ulangan lengkap direkodkan apabila atlet menyempurnakan kitaran dari Sokong Hadapan ke Sentuhan Dada dan Naik Semula</p>
+          </div>
+          <span class="text-xs font-bold px-3 py-1 rounded-full bg-[#38BDF8]/10 text-[#38BDF8]" data-i18n="protoFullRepBadge">1 ULANGAN LENGKAP: A &rarr; B &rarr; C</span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+          
+          <div class="p-5 rounded-2xl bg-[var(--surface-inner)] border border-[var(--border-subtle)] flex flex-col justify-between">
+            <div>
+              <div class="w-8 h-8 rounded-full bg-[var(--surface-card)] text-[#38BDF8] flex items-center justify-center font-bold text-sm mb-3">A</div>
+              <h4 class="text-base font-bold text-[var(--text-primary)] mb-2" data-i18n="phaseATitle">SOKONG HADAPAN (BERSEDIA)</h4>
+              <ul class="text-xs space-y-2 text-[var(--text-sub)]">
+                <li class="flex items-start gap-2">
+                  <span class="text-[#38BDF8] font-bold">&bull;</span>
+                  <span data-i18n="phaseADesc1"><strong>Tangan lurus:</strong> Tangan dibuka selebar bahu di lantai.</span>
+                </li>
+                <li class="flex items-start gap-2">
+                  <span class="text-[#38BDF8] font-bold">&bull;</span>
+                  <span data-i18n="phaseADesc2"><strong>Badan dalam garis lurus:</strong> Dari kepala hingga ke tumit kaki.</span>
+                </li>
+                <li class="flex items-start gap-2">
+                  <span class="text-[#38BDF8] font-bold">&bull;</span>
+                  <span data-i18n="phaseADesc3"><strong>Kedudukan Sensor:</strong> Diletakkan di lantai tepat di antara tangan kanan dan kiri.</span>
+                </li>
+              </ul>
+            </div>
+            <div class="mt-4 pt-3 border-t border-[var(--border-subtle)] text-[10px] font-mono text-[var(--text-muted)]" data-i18n="phaseAStatus">Status: Sedia Mengesan</div>
+          </div>
+
+          <div class="p-5 rounded-2xl bg-[var(--surface-inner)] border-2 border-[#FF842B]/50 flex flex-col justify-between">
+            <div>
+              <div class="w-8 h-8 rounded-full bg-[#FF842B]/20 text-[#FF842B] flex items-center justify-center font-bold text-sm mb-3">B</div>
+              <h4 class="text-base font-bold text-[var(--text-primary)] mb-2" data-i18n="phaseBTitle">TURUN (SENTUHAN DADA)</h4>
+              <ul class="text-xs space-y-2 text-[var(--text-sub)]">
+                <li class="flex items-start gap-2">
+                  <span class="text-[#FF842B] font-bold">&bull;</span>
+                  <span data-i18n="phaseBDesc1"><strong>Turunkan badan:</strong> Dengan kawalan otot yang baik.</span>
+                </li>
+                <li class="flex items-start gap-2">
+                  <span class="text-[#FF842B] font-bold">&bull;</span>
+                  <span data-i18n="phaseBDesc2"><strong>Dada menyentuh sensor:</strong> Dada hampir menyentuh atau mencecah sensor di lantai (3.2 cm).</span>
+                </li>
+                <li class="flex items-start gap-2">
+                  <span class="text-[#FF842B] font-bold">&bull;</span>
+                  <span data-i18n="phaseBDesc3"><strong>Sensor diaktifkan:</strong> Sensor mengesan kedalaman dada pada lantai secara automatik.</span>
+                </li>
+              </ul>
+            </div>
+            <div class="mt-4 pt-3 border-t border-[var(--border-subtle)] text-[10px] font-mono text-[#FF842B]" data-i18n="phaseBStatus">Status: Dada Dikesan (Flag = True)</div>
+          </div>
+
+          <div class="p-5 rounded-2xl bg-[var(--surface-inner)] border border-[var(--border-subtle)] flex flex-col justify-between">
+            <div>
+              <div class="w-8 h-8 rounded-full bg-[var(--surface-card)] text-[#38BDF8] flex items-center justify-center font-bold text-sm mb-3">C</div>
+              <h4 class="text-base font-bold text-[var(--text-primary)] mb-2" data-i18n="phaseCTitle">NAIK SEMULA</h4>
+              <ul class="text-xs space-y-2 text-[var(--text-sub)]">
+                <li class="flex items-start gap-2">
+                  <span class="text-[#38BDF8] font-bold">&bull;</span>
+                  <span data-i18n="phaseCDesc1"><strong>Tolak badan ke atas:</strong> Kembali ke posisi sokong hadapan asal.</span>
+                </li>
+                <li class="flex items-start gap-2">
+                  <span class="text-[#38BDF8] font-bold">&bull;</span>
+                  <span data-i18n="phaseCDesc2"><strong>Tangan lurus semula:</strong> Penguncian siku penuh disahkan.</span>
+                </li>
+                <li class="flex items-start gap-2">
+                  <span class="text-[#38BDF8] font-bold">&bull;</span>
+                  <span data-i18n="phaseCDesc3"><strong>Satu ulangan direkod:</strong> Skor bertambah +1 dan dipaparkan serta-merta!</span>
+                </li>
+              </ul>
+            </div>
+            <div class="mt-4 pt-3 border-t border-[var(--border-subtle)] text-[10px] font-mono text-[#38BDF8]" data-i18n="phaseCStatus">Status: Kiraan +1 Berjaya Direkod</div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- 8-Step Procedure Grid -->
+      <div class="bg-[var(--surface-card)] border border-[var(--border-subtle)] rounded-[24px] p-6">
+        <h3 class="text-lg font-bold font-display uppercase tracking-tight text-[var(--text-primary)] mb-4" data-i18n="proto8Title">4. PROSEDUR PENGGUNAAN SENSOR (8 LANGKAH)</h3>
+        
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+          <div class="p-3.5 rounded-xl bg-[var(--surface-inner)] border border-[var(--border-subtle)]">
+            <div class="text-[#38BDF8] font-bold font-mono text-sm mb-1" data-i18n="step1Num">Langkah 1</div>
+            <div class="text-xs font-semibold text-[var(--text-primary)]" data-i18n="step1Title">Aktifkan Sistem Sensor</div>
+            <p class="text-[11px] text-[var(--text-muted)] mt-1" data-i18n="step1Desc">Pastikan bekalan kuasa aktif dan paparan digital sedia di stesen.</p>
+          </div>
+
+          <div class="p-3.5 rounded-xl bg-[var(--surface-inner)] border border-[var(--border-subtle)]">
+            <div class="text-[#38BDF8] font-bold font-mono text-sm mb-1" data-i18n="step2Num">Langkah 2</div>
+            <div class="text-xs font-semibold text-[var(--text-primary)]" data-i18n="step2Title">Posisi Sokong Hadapan</div>
+            <p class="text-[11px] text-[var(--text-muted)] mt-1" data-i18n="step2Desc">Pelajar berada dalam posisi bersedia dengan sensor di antara tangan.</p>
+          </div>
+
+          <div class="p-3.5 rounded-xl bg-[var(--surface-inner)] border border-[var(--border-subtle)]">
+            <div class="text-[#38BDF8] font-bold font-mono text-sm mb-1" data-i18n="step3Num">Langkah 3</div>
+            <div class="text-xs font-semibold text-[var(--text-primary)]" data-i18n="step3Title">Turunkan Badan</div>
+            <p class="text-[11px] text-[var(--text-muted)] mt-1" data-i18n="step3Desc">Turunkan badan sehingga dada mencecah/hampir menyentuh sensor.</p>
+          </div>
+
+          <div class="p-3.5 rounded-xl bg-[var(--surface-inner)] border border-[var(--border-subtle)]">
+            <div class="text-[#38BDF8] font-bold font-mono text-sm mb-1" data-i18n="step4Num">Langkah 4</div>
+            <div class="text-xs font-semibold text-[var(--text-primary)]" data-i18n="step4Title">Sensor Mengesan Sentuhan</div>
+            <p class="text-[11px] text-[var(--text-muted)] mt-1" data-i18n="step4Desc">Sensor menghantar isyarat masa nyata kepada mikropengawal ESP32.</p>
+          </div>
+
+          <div class="p-3.5 rounded-xl bg-[var(--surface-inner)] border border-[var(--border-subtle)]">
+            <div class="text-[#38BDF8] font-bold font-mono text-sm mb-1" data-i18n="step5Num">Langkah 5</div>
+            <div class="text-xs font-semibold text-[var(--text-primary)]" data-i18n="step5Title">Tolak Semula ke Atas</div>
+            <p class="text-[11px] text-[var(--text-muted)] mt-1" data-i18n="step5Desc">Tolak badan ke posisi asal sehingga kedua-dua tangan lurus semula.</p>
+          </div>
+
+          <div class="p-3.5 rounded-xl bg-[var(--surface-inner)] border border-[var(--border-subtle)]">
+            <div class="text-[#38BDF8] font-bold font-mono text-sm mb-1" data-i18n="step6Num">Langkah 6</div>
+            <div class="text-xs font-semibold text-[var(--text-primary)]" data-i18n="step6Title">Rekod Ulangan Automatik</div>
+            <p class="text-[11px] text-[var(--text-muted)] mt-1" data-i18n="step6Desc">Sistem merekod satu ulangan secara automatik tanpa ralat manusia.</p>
+          </div>
+
+          <div class="p-3.5 rounded-xl bg-[var(--surface-inner)] border border-[var(--border-subtle)]">
+            <div class="text-[#38BDF8] font-bold font-mono text-sm mb-1" data-i18n="step7Num">Langkah 7</div>
+            <div class="text-xs font-semibold text-[var(--text-primary)]" data-i18n="step7Title">Paparan Jumlah Ulangan</div>
+            <p class="text-[11px] text-[var(--text-muted)] mt-1" data-i18n="step7Desc">Paparan digital menunjukkan jumlah ulangan masa nyata dalam 1 minit.</p>
+          </div>
+
+          <div class="p-3.5 rounded-xl bg-[var(--surface-inner)] border border-[var(--border-subtle)]">
+            <div class="text-[#38BDF8] font-bold font-mono text-sm mb-1" data-i18n="step8Num">Langkah 8</div>
+            <div class="text-xs font-semibold text-[var(--text-primary)]" data-i18n="step8Title">Buzzer Tamat Berbunyi</div>
+            <p class="text-[11px] text-[var(--text-muted)] mt-1" data-i18n="step8Desc">Buzzer aktif berbunyi menandakan masa ujian 1 minit telah tamat.</p>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ================================================================= -->
+    <!-- VIEW: RECORDS DB LOG (CAPPED 10 ROWS & SCROLLABLE - REQUEST 3)    -->
+    <!-- ================================================================= -->
+    <div id="viewRecords" class="hidden space-y-3">
+      <div class="bg-[var(--surface-card)] border border-[var(--border-subtle)] rounded-2xl p-4">
+        <div class="flex items-center justify-between pb-3 border-b border-[var(--border-subtle)]">
+          <div>
+            <h3 class="text-base font-bold font-display uppercase tracking-tight text-[var(--text-primary)]">PANGKALAN DATA REKOD UJIAN (SEGAK)</h3>
+            <p class="text-[11px] text-[var(--text-muted)] font-mono">Arkib ulangan tekan tubi 1 minit • Maksimum 10 baris paparan dengan tatalan pantas</p>
+          </div>
+          <button onclick="clearAllLogs()" class="px-3 py-1.5 rounded-full bg-[var(--surface-inner)] text-[#FF842B] hover:bg-[var(--surface-card-hover)] text-xs font-bold uppercase transition">
+            Padamkan Log
+          </button>
+        </div>
+
+        <!-- Capped Table Container: Exactly 10 Rows Height & Scrollable with Sticky Header -->
+        <div class="overflow-x-auto max-h-[380px] overflow-y-auto mt-3 rounded-xl border border-[var(--border-subtle)]">
+          <table class="w-full text-left text-xs font-mono-tabular">
+            <thead class="text-[var(--text-muted)] uppercase tracking-wider border-b border-[var(--border-subtle)] sticky top-0 bg-[var(--surface-card)] z-10">
+              <tr>
+                <th class="py-2.5 px-3">MASA & TARIKH</th>
+                <th class="py-2.5 px-3">KELAS</th>
+                <th class="py-2.5 px-3">STESEN</th>
+                <th class="py-2.5 px-3">NAMA PELAJAR</th>
+                <th class="py-2.5 px-3">ULANGAN</th>
+                <th class="py-2.5 px-3">TAHAP</th>
+                <th class="py-2.5 px-3">STATUS</th>
+              </tr>
+            </thead>
+            <tbody id="fullRecordsTableBody" class="divide-y divide-[var(--border-subtle)]">
+              <!-- Rendered via JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Central JavaScript Engine -->
+  <script>
+    // --- Internationalization Dictionary ---
+    let currentLang = 'ms';
+    const i18nDict = {
+      ms: {
+        navAnalytics: "Analisis",
+        navStations: "Modul Ujian",
+        navStudents: "Rekod Pelajar",
+        navProtocol: "Prosedur & Teknik",
+        navRecords: "Pangkalan Data",
+        moduleLabel: "MODUL:",
+        researcherSub: "Penyelidik: Muhammad Amin bin Razak • SMK Banggi",
+        valAccurate: "TEPAT (98.1%)",
+        valAuto: "AUTOMATIK",
+        valFast: "CEPAT",
+        valObjective: "OBJEKTIF",
+        filterCohort: "Kohort:",
+        filterStandard: "Piawaian:",
+        segakLabel: "SEGAK KPM (1 Minit)",
+        btnExport: "Eksport CSV",
+        clockTitle: "JAM SINKRONISASI 1 MINIT",
+        statusReady: "SEDIA • 5 STESEN AKTIF",
+        btnStart: "MULA UJIAN 60S",
+        btnPause: "PAUSE",
+        btnResume: "SAMBUNG",
+        timelineTitle: "PAPARAN ULANGAN DIGITAL (1 MINIT)",
+        badgeLive: "LANGSUNG",
+        timelineSub: "Kemajuan ulangan masa nyata merentasi 5 stesen di lantai",
+        legPass: "Lulus (≥20)",
+        legActive: "Aktif",
+        legReady: "Sedia",
+        lblTotal: "Jumlah:",
+        kpiCohortTitle: "PRESTASI KESELURUHAN (1 MINIT)",
+        kpiAvgRepsLabel: "PURATA ULANGAN",
+        kpiAvgRepsSub: "Ulangan dikesan dalam 60s",
+        kpiPassRateLabel: "KETEPATAN SISTEM",
+        kpiErrorRateSub: "Purata Ralat: 0.6 Ulangan (1.9%)",
+        kpiTelemetryTitle: "TELEMETRI SENSOR & KADAR IRAMA",
+        kpiCadenceLabel: "PURATA TEMPO",
+        kpiCadenceSub: "Masa Setiap Ulangan Lengkap",
+        kpiContactLabel: "PENGESANAN SENSOR",
+        kpiContactSub: "Ketepatan Bacaan Sensor Lantai",
+        researchTableTitle: "DAPATAN KAJIAN SISTEM SENSOR AUTOMATIK (1 MINIT)",
+        researchTableSub: "Data perbandingan antara pengiraan manual penguji dan sistem sensor automatik (Kajian SMK Banggi)",
+        thManual: "Ulangan Manual (Penguji)",
+        thSensor: "Ulangan Sistem Sensor",
+        thError: "Perbezaan (Ralat)",
+        thAcc: "Ketepatan",
+        researchObjective: "Objektif: Mengurangkan ralat manusia & menyediakan maklum balas masa nyata",
+        researchStatus: "Sangat Boleh Dipercayai",
+        specTitle: "SPESIFIKASI SENSOR (SATU UNIT)",
+        lblDim: "DIMENSI PUCK SENSOR",
+        lblDimSub: "Lebar × Panjang × Tinggi",
+        lblWeight: "BERAT SENSOR",
+        lblWeightSub: "Ringan, mudah alih & kukuh",
+        lblArch: "REKA BENTUK & KOMPONEN SISTEM",
+        comp1: "1. Sensor Transduser:",
+        comp1Val: "Pengesanan Sentuhan / Jarak",
+        comp2: "2. Mikropengawal Utama:",
+        comp3: "3. Paparan Digital:",
+        comp4: "4. Penggera Tamat Ujian:",
+        comp5: "5. Sumber Kuasa:",
+        btnLaunchTest: "BUKA MODUL UJIAN AKTIF (TEKAN TUBI)",
+        rosterTitle: "DIREKTORI PELAJAR",
+        dossierTitle: "REKOD KECERGASAN INDIVIDU",
+        lblPb: "REKOD TERBAIK (PB)",
+        lblRepsMin: "Ulangan / Minit",
+        lblTempo: "TEMPO ULANGAN",
+        lblSpeedPerRep: "Kelajuan setiap ulangan",
+        lblAccuracy: "KETEPATAN SENTUHAN",
+        lblSegak: "STATUS SEGAK",
+        lblCleared: "Melepasi Penanda Aras",
+        progressionTitle: "Perkembangan Ulangan (Ujian Terkini)",
+        trialsTitle: "REKOD PERCUBAAN TEKAN TUBI",
+        recDbTitle: "PANGKALAN DATA REKOD UJIAN (SEGAK)",
+        recDbSub: "Arkib keputusan ujian tekan tubi 1 minit sedia dieksport ke format Microsoft Excel / Google Sheets",
+        btnClearLogs: "Padamkan Log",
+        thTimestamp: "MASA & TARIKH",
+        thClass: "KELAS",
+        thStation: "STESEN",
+        thStudent: "NAMA PELAJAR",
+        thReps: "ULANGAN (1 MINIT)",
+        thTier: "TAHAP",
+        thStatus: "STATUS",
+        protoAtoCTitle: "3. TURUTAN PERGERAKAN TEKAN TUBI (A → B → C)",
+        protoAtoCSub: "Satu ulangan lengkap direkodkan apabila atlet menyempurnakan kitaran dari Sokong Hadapan ke Sentuhan Dada dan Naik Semula",
+        protoFullRepBadge: "1 ULANGAN LENGKAP: A → B → C",
+        phaseATitle: "SOKONG HADAPAN (BERSEDIA)",
+        phaseADesc1: "Tangan lurus: Tangan dibuka selebar bahu di lantai.",
+        phaseADesc2: "Badan dalam garis lurus: Dari kepala hingga ke tumit kaki.",
+        phaseADesc3: "Kedudukan Sensor: Diletakkan di lantai tepat di antara tangan kanan dan kiri.",
+        phaseAStatus: "Status: Sedia Mengesan",
+        phaseBTitle: "TURUN (SENTUHAN DADA)",
+        phaseBDesc1: "Turunkan badan: Dengan kawalan otot yang baik.",
+        phaseBDesc2: "Dada menyentuh sensor: Dada hampir menyentuh atau mencecah sensor di lantai (3.2 cm).",
+        phaseBDesc3: "Sensor diaktifkan: Sensor mengesan kedalaman dada pada lantai secara automatik.",
+        phaseBStatus: "Status: Dada Dikesan (Flag = True)",
+        phaseCTitle: "NAIK SEMULA",
+        phaseCDesc1: "Tolak badan ke atas: Kembali ke posisi sokong hadapan asal.",
+        phaseCDesc2: "Tangan lurus semula: Penguncian siku penuh disahkan.",
+        phaseCDesc3: "Satu ulangan direkod: Skor bertambah +1 dan dipaparkan serta-merta!",
+        phaseCStatus: "Status: Kiraan +1 Berjaya Direkod",
+        proto8Title: "4. PROSEDUR PENGGUNAAN SENSOR (8 LANGKAH)",
+        step1Num: "Langkah 1",
+        step1Title: "Aktifkan Sistem Sensor",
+        step1Desc: "Pastikan bekalan kuasa aktif dan paparan digital sedia di stesen.",
+        step2Num: "Langkah 2",
+        step2Title: "Posisi Sokong Hadapan",
+        step2Desc: "Pelajar berada dalam posisi bersedia dengan sensor di antara tangan.",
+        step3Num: "Langkah 3",
+        step3Title: "Turunkan Badan",
+        step3Desc: "Turunkan badan sehingga dada mencecah/hampir menyentuh sensor.",
+        step4Num: "Langkah 4",
+        step4Title: "Sensor Mengesan Sentuhan",
+        step4Desc: "Sensor menghantar isyarat masa nyata kepada mikropengawal ESP32.",
+        step5Num: "Langkah 5",
+        step5Title: "Tolak Semula ke Atas",
+        step5Desc: "Tolak badan ke posisi asal sehingga kedua-dua tangan lurus semula.",
+        step6Num: "Langkah 6",
+        step6Title: "Rekod Ulangan Automatik",
+        step6Desc: "Sistem merekod satu ulangan secara automatik tanpa ralat manusia.",
+        step7Num: "Langkah 7",
+        step7Title: "Paparan Jumlah Ulangan",
+        step7Desc: "Paparan digital menunjukkan jumlah ulangan masa nyata dalam 1 minit.",
+        step8Num: "Langkah 8",
+        step8Title: "Buzzer Tamat Berbunyi",
+        step8Desc: "Buzzer aktif berbunyi menandakan masa ujian 1 minit telah tamat."
+      },
+      en: {
+        navAnalytics: "Analytics",
+        navStations: "Test Module",
+        navStudents: "Student Records",
+        navProtocol: "Protocol & Technique",
+        navRecords: "Database",
+        moduleLabel: "MODULE:",
+        researcherSub: "Researcher: Muhammad Amin bin Razak • SMK Banggi",
+        valAccurate: "ACCURATE (98.1%)",
+        valAuto: "AUTOMATED",
+        valFast: "FAST",
+        valObjective: "OBJECTIVE",
+        filterCohort: "Cohort:",
+        filterStandard: "Standard:",
+        segakLabel: "MOE SEGAK (1 Minute)",
+        btnExport: "Export CSV",
+        clockTitle: "1-MINUTE SYNCHRONIZED CLOCK",
+        statusReady: "READY • 5 STATIONS CONNECTED",
+        btnStart: "START 60S TEST",
+        btnPause: "PAUSE",
+        btnResume: "RESUME",
+        timelineTitle: "DIGITAL REPETITIONS DISPLAY (1 MIN)",
+        badgeLive: "LIVE",
+        timelineSub: "Real-time repetition progress across 5 floor stations",
+        legPass: "Pass (≥20)",
+        legActive: "Active",
+        legReady: "Ready",
+        lblTotal: "Total:",
+        kpiCohortTitle: "OVERALL COHORT (1 MINUTE)",
+        kpiAvgRepsLabel: "AVERAGE REPS",
+        kpiAvgRepsSub: "Reps detected in 60s window",
+        kpiPassRateLabel: "SYSTEM ACCURACY",
+        kpiErrorRateSub: "Average Error: 0.6 Reps (1.9%)",
+        kpiTelemetryTitle: "SENSOR TELEMETRY & CADENCE",
+        kpiCadenceLabel: "AVG CADENCE",
+        kpiCadenceSub: "Speed per Full Rep Cycle",
+        kpiContactLabel: "SENSOR DETECTION",
+        kpiContactSub: "Floor Sensor Contact Accuracy",
+        researchTableTitle: "AUTOMATIC SENSOR SYSTEM FINDINGS (1 MINUTE)",
+        researchTableSub: "Comparative validation between manual examiner and automatic sensor system (SMK Banggi Study)",
+        thManual: "Manual Count (Examiner)",
+        thSensor: "Sensor System Count",
+        thError: "Difference (Error)",
+        thAcc: "Accuracy",
+        researchObjective: "Objective: Reduce human counting errors & deliver real-time feedback",
+        researchStatus: "Highly Reliable",
+        specTitle: "SENSOR SPECIFICATIONS (PER UNIT)",
+        lblDim: "SENSOR PUCK DIMENSIONS",
+        lblDimSub: "Width × Length × Height",
+        lblWeight: "SENSOR WEIGHT",
+        lblWeightSub: "Lightweight, portable & robust",
+        lblArch: "SYSTEM DESIGN & HARDWARE",
+        comp1: "1. Sensor Transducer:",
+        comp1Val: "Floor Contact / Proximity Detection",
+        comp2: "2. Master Microcontroller:",
+        comp3: "3. Digital Display HUD:",
+        comp4: "4. Test Completion Alarm:",
+        comp5: "5. Power Source Supply:",
+        btnLaunchTest: "OPEN ACTIVE TEST MODULE (PUSH-UP)",
+        rosterTitle: "STUDENT DIRECTORY",
+        dossierTitle: "INDIVIDUAL BIOMETRIC DOSSIER",
+        lblPb: "PERSONAL BEST (PB)",
+        lblRepsMin: "Reps / Minute",
+        lblTempo: "REP CADENCE",
+        lblSpeedPerRep: "Cycle velocity per rep",
+        lblAccuracy: "DEPTH ACCURACY",
+        lblSegak: "SEGAK STATUS",
+        lblCleared: "Benchmark Cleared",
+        progressionTitle: "Repetition Volume Progression (Recent Tests)",
+        trialsTitle: "RECORDED PUSH-UP TRIALS",
+        recDbTitle: "ASSESSMENT RECORDS DATABASE (SEGAK)",
+        recDbSub: "Archive of 1-minute test records formatted for Excel / Google Sheets export",
+        btnClearLogs: "Clear Database",
+        thTimestamp: "DATE & TIME",
+        thClass: "CLASS",
+        thStation: "STATION",
+        thStudent: "STUDENT NAME",
+        thReps: "REPS (1 MIN)",
+        thTier: "TIER",
+        thStatus: "STATUS",
+        protoAtoCTitle: "3. PUSH-UP MOVEMENT SEQUENCE (A → B → C)",
+        protoAtoCSub: "One complete repetition is counted when the athlete cycles from Front Support to Chest Touch and Returns to Lockout",
+        protoFullRepBadge: "1 COMPLETE REP: A → B → C",
+        phaseATitle: "FRONT SUPPORT (READY)",
+        phaseADesc1: "Arms straight: Hands placed shoulder-width apart on the floor.",
+        phaseADesc2: "Straight body alignment: Head to heels in a rigid plank.",
+        phaseADesc3: "Sensor placement: Centered on the floor between left and right hands.",
+        phaseAStatus: "Status: Ready to Sample",
+        phaseBTitle: "DESCENT (CHEST TOUCH)",
+        phaseBDesc1: "Controlled descent: Lower the body under muscular control.",
+        phaseBDesc2: "Chest contacts sensor: Sternum reaches 3.2 cm floor sensor puck.",
+        phaseBDesc3: "Sensor triggered: Floor contact state verified automatically.",
+        phaseBStatus: "Status: Chest Detected (Flag = True)",
+        phaseCTitle: "RETURN TO LOCKOUT",
+        phaseCDesc1: "Push upward: Return to initial front support position.",
+        phaseCDesc2: "Full elbow extension: Elbow lockout verified.",
+        phaseCDesc3: "One rep recorded: Score increments +1 and broadcasts live!",
+        phaseCStatus: "Status: Count +1 Confirmed",
+        proto8Title: "4. SENSOR OPERATION PROTOCOL (8 STEPS)",
+        step1Num: "Step 1",
+        step1Title: "Power On Sensor System",
+        step1Desc: "Ensure DC power rail is active and station display is online.",
+        step2Num: "Step 2",
+        step2Title: "Assume Front Support",
+        step2Desc: "Athlete enters plank position with sensor positioned under chest.",
+        step3Num: "Step 3",
+        step3Title: "Lower Body",
+        step3Desc: "Descend until chest touches the 3.2cm floor sensor.",
+        step4Num: "Step 4",
+        step4Title: "Sensor Detects Touch",
+        step4Desc: "Transducer triggers real-time signal to ESP32 microcontroller.",
+        step5Num: "Step 5",
+        step5Title: "Push Upward",
+        step5Desc: "Push back up until arms achieve full extension.",
+        step6Num: "Step 6",
+        step6Title: "Automatic Rep Recording",
+        step6Desc: "System logs 1 repetition without human counting errors.",
+        step7Num: "Step 7",
+        step7Title: "Digital Rep Count Display",
+        step7Desc: "Live display reflects cumulative repetition count within 60s.",
+        step8Num: "Step 8",
+        step8Title: "Finish Buzzer Sounds",
+        step8Desc: "Active buzzer rings to conclude the synchronized 1-minute test."
+      }
+    };
+
+    function setLanguage(lang) {
+      currentLang = lang;
+      const t = i18nDict[lang];
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (t[key]) el.innerText = t[key];
+      });
+
+      // Update toggle buttons styling
+      if (lang === 'ms') {
+        document.getElementById('langBtnBM').className = "px-2.5 py-1 rounded-full bg-[#38BDF8] text-black font-bold transition";
+        document.getElementById('langBtnEN').className = "px-2.5 py-1 rounded-full text-[var(--text-muted)] hover:text-[var(--text-primary)] font-bold transition";
+      } else {
+        document.getElementById('langBtnEN').className = "px-2.5 py-1 rounded-full bg-[#38BDF8] text-black font-bold transition";
+        document.getElementById('langBtnBM').className = "px-2.5 py-1 rounded-full text-[var(--text-muted)] hover:text-[var(--text-primary)] font-bold transition";
+      }
+
+      updateHeading();
+      renderPushupSlots();
+      renderPushupTimeline();
+    }
+
+    // --- Light / Dark Theme Switching ---
+    function toggleTheme() {
+      const isLight = document.body.classList.toggle('theme-light');
+      localStorage.setItem('pushup_theme', isLight ? 'light' : 'dark');
+      document.getElementById('themeIconSun').classList.toggle('hidden', !isLight);
+      document.getElementById('themeIconMoon').classList.toggle('hidden', isLight);
+      renderPushupSlots();
+      renderPushupTimeline();
+    }
+
+    // Load initial theme from localStorage
+    if (localStorage.getItem('pushup_theme') === 'light') {
+      document.body.classList.add('theme-light');
+      setTimeout(() => {
+        document.getElementById('themeIconSun').classList.remove('hidden');
+        document.getElementById('themeIconMoon').classList.add('hidden');
+      }, 50);
+    }
+
+    // --- Master Student Database Roster ---
+    const studentRoster = [
+      // 5 Cemerlang (7 Pelajar)
+      { id: "S01", name: "Adam Haris", className: "5 Cemerlang", pb: 0, cadence: "--", accuracy: "--", tier: "--", trials: [] },
+      { id: "S02", name: "Siti Nurhaliza", className: "5 Cemerlang", pb: 0, cadence: "--", accuracy: "--", tier: "--", trials: [] },
+      { id: "S03", name: "Tan Wei Lun", className: "5 Cemerlang", pb: 0, cadence: "--", accuracy: "--", tier: "--", trials: [] },
+      { id: "S04", name: "Muthusamy", className: "5 Cemerlang", pb: 0, cadence: "--", accuracy: "--", tier: "--", trials: [] },
+      { id: "S05", name: "Sarah Jessica", className: "5 Cemerlang", pb: 0, cadence: "--", accuracy: "--", tier: "--", trials: [] },
+      { id: "S06", name: "Danial Zikri", className: "5 Cemerlang", pb: 0, cadence: "--", accuracy: "--", tier: "--", trials: [] },
+      { id: "S07", name: "Nur Aisyah", className: "5 Cemerlang", pb: 0, cadence: "--", accuracy: "--", tier: "--", trials: [] },
+
+      // 5 Amanah (7 Pelajar)
+      { id: "S08", name: "Lim Zhi Wei", className: "5 Amanah", pb: 0, cadence: "--", accuracy: "--", tier: "--", trials: [] },
+      { id: "S09", name: "Nur Farhana", className: "5 Amanah", pb: 0, cadence: "--", accuracy: "--", tier: "--", trials: [] },
+      { id: "S10", name: "Haris Iskandar", className: "5 Amanah", pb: 0, cadence: "--", accuracy: "--", tier: "--", trials: [] },
+      { id: "S11", name: "Chong Mei Ling", className: "5 Amanah", pb: 0, cadence: "--", accuracy: "--", tier: "--", trials: [] },
+      { id: "S12", name: "Ahmad Firdaus", className: "5 Amanah", pb: 0, cadence: "--", accuracy: "--", tier: "--", trials: [] },
+      { id: "S13", name: "Jessica Wong", className: "5 Amanah", pb: 0, cadence: "--", accuracy: "--", tier: "--", trials: [] },
+      { id: "S14", name: "Muhammad Haziq", className: "5 Amanah", pb: 0, cadence: "--", accuracy: "--", tier: "--", trials: [] },
+
+      // 4 Bestari (7 Pelajar)
+      { id: "S15", name: "Rayyan Haziq", className: "4 Bestari", pb: 0, cadence: "--", accuracy: "--", tier: "--", trials: [] },
+      { id: "S16", name: "Nurul Izzah", className: "4 Bestari", pb: 0, cadence: "--", accuracy: "--", tier: "--", trials: [] },
+      { id: "S17", name: "Brandon Lee", className: "4 Bestari", pb: 0, cadence: "--", accuracy: "--", tier: "--", trials: [] },
+      { id: "S18", name: "Kavitha", className: "4 Bestari", pb: 0, cadence: "--", accuracy: "--", tier: "--", trials: [] },
+      { id: "S19", name: "Amirul Mukminin", className: "4 Bestari", pb: 0, cadence: "--", accuracy: "--", tier: "--", trials: [] },
+      { id: "S20", name: "Chloe Tan", className: "4 Bestari", pb: 0, cadence: "--", accuracy: "--", tier: "--", trials: [] },
+      { id: "S21", name: "Danish Irfan", className: "4 Bestari", pb: 0, cadence: "--", accuracy: "--", tier: "--", trials: [] }
+    ];
+
+    let selectedStudentId = "S01";
+
+    let pushupSlots = [
+      { slotId: 1, studentId: "S01", reps: 0, isDown: false, dist: 0.0 },
+      { slotId: 2, studentId: "S02", reps: 0, isDown: false, dist: 0.0 },
+      { slotId: 3, studentId: "S03", reps: 0, isDown: false, dist: 0.0 },
+      { slotId: 4, studentId: "S04", reps: 0, isDown: false, dist: 0.0 },
+      { slotId: 5, studentId: "S05", reps: 0, isDown: false, dist: 0.0 }
+    ];
+
+    let sessionEngine = {
+      isActive: false,
+      duration: 60,
+      timeRemaining: 60,
+      timerId: null,
+      simId: null
+    };
+
+    // Bersihkan sebarang rekod ujian dummy lama supaya fokus 100% pada versi sebenar (Live Version)
+    if (!localStorage.getItem('pushup_smk_banggi_clean_live_v2')) {
+      localStorage.removeItem('pushup_smk_banggi_records');
+      localStorage.setItem('pushup_smk_banggi_clean_live_v2', 'true');
+    }
+    let historicalLogs = JSON.parse(localStorage.getItem('pushup_smk_banggi_records')) || [];
+    historicalLogs = historicalLogs.filter(r => r.timestamp !== "2026-11-10 08:30");
+
+    // Audio Synthesizer
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    let audioCtx = null;
+    function playBeep(freq, dur, type = 'sine') {
+      try {
+        if (!audioCtx) audioCtx = new AudioCtx();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + dur);
+      } catch(e) {}
+    }
+
+    let currentNavTab = 'analytics';
+
+    // Dynamic Heading Handler - Keeps platform general & specifies activity on designated screens
+    function updateHeading() {
+      const heading = document.getElementById('viewHeading');
+      if (!heading) return;
+      const dev = document.getElementById('deviceSelector')?.value || 'pushup';
+
+      if (currentNavTab === 'analytics') {
+        // DOES NOT SPECIFY ACTIVITY: Named strictly "SISTEM SENSOR AUTOMATIK"
+        heading.innerText = currentLang === 'ms' ? "SISTEM SENSOR AUTOMATIK" : "AUTOMATIC SENSOR SYSTEM";
+      } else if (currentNavTab === 'stations') {
+        // ACTIVITY IS EXPLICITLY STATED HERE IN THE MODULE ARENA
+        if (dev === 'pushup') {
+          heading.innerText = currentLang === 'ms' ? "MODUL AKTIVITI: TEKAN TUBI (5 STESEN)" : "ACTIVITY MODULE: PUSH-UP (5 STATIONS)";
+        } else if (dev === 'situp') {
+          heading.innerText = currentLang === 'ms' ? "MODUL AKTIVITI: BANGKIT TUBI (SLOT 2)" : "ACTIVITY MODULE: SIT-UP (SLOT 2)";
+        } else {
+          heading.innerText = currentLang === 'ms' ? "MODUL AKTIVITI: LARI ULANG ALIK (SLOT 3)" : "ACTIVITY MODULE: SHUTTLE RUN (SLOT 3)";
+        }
+      } else if (currentNavTab === 'students') {
+        heading.innerText = currentLang === 'ms' ? "DIREKTORI & REKOD INDIVIDU PELAJAR" : "STUDENT DIRECTORY & PERSONAL RECORDS";
+      } else if (currentNavTab === 'protocol') {
+        heading.innerText = currentLang === 'ms' ? "PROSEDUR & PANDUAN MODUL: TEKAN TUBI" : "PUSH-UP MODULE PROCEDURE & PROTOCOL";
+      } else if (currentNavTab === 'records') {
+        heading.innerText = currentLang === 'ms' ? "PANGKALAN DATA REKOD UJIAN (SEGAK)" : "ASSESSMENT DATABASE LOGS (SEGAK)";
+      }
+    }
+
+    // Module Selector Handler with 404 Guard (Request 5)
+    function onDeviceModuleChange() {
+      const dev = document.getElementById('deviceSelector').value;
+      if (dev !== 'pushup') {
+        show404ModuleView(dev);
+      } else {
+        hide404ModuleView();
+        switchNav('stations');
+      }
+    }
+
+    function show404ModuleView(dev) {
+      const views = ['analytics', 'stations', 'students', 'protocol', 'records'];
+      views.forEach(v => {
+        const viewEl = document.getElementById(`view${v.charAt(0).toUpperCase() + v.slice(1)}`);
+        const navBtn = document.getElementById(`nav${v.charAt(0).toUpperCase() + v.slice(1)}Btn`);
+        if (viewEl) viewEl.classList.add('hidden');
+        if (navBtn) {
+          navBtn.className = "px-3 py-1.5 rounded-full text-[var(--text-muted)] hover:text-[var(--text-primary)] text-xs font-medium border border-transparent transition flex items-center gap-1.5";
+        }
+      });
+      const v404 = document.getElementById('view404');
+      if (v404) v404.classList.remove('hidden');
+
+      const devName = dev === 'situp' ? 'Bangkit Tubi [Slot 2]' : 'Lari Ulang Alik [Slot 3]';
+      const titleEl = document.getElementById('errModuleTitle');
+      const descEl = document.getElementById('errModuleDesc');
+      if (titleEl) titleEl.innerText = `MODUL ${devName.toUpperCase()} BELUM TERSEDIA`;
+      if (descEl) descEl.innerText = `Perkakasan IoT khusus untuk ${devName} sedang dibangunkan untuk Fasa Seterusnya. Sistem kini dikunci pada modul Tekan Tubi (5 Stesen) untuk menjamin ketepatan telemetri perkakasan IoT.`;
+    }
+
+    function restorePushupModule() {
+      document.getElementById('deviceSelector').value = 'pushup';
+      hide404ModuleView();
+      switchNav('stations');
+    }
+
+    function hide404ModuleView() {
+      const v404 = document.getElementById('view404');
+      if (v404) v404.classList.add('hidden');
+    }
+
+    // --- Streamlined Navigation Switching ---
+    function switchNav(tab) {
+      currentNavTab = tab;
+      hide404ModuleView();
+
+      const views = ['analytics', 'stations', 'students', 'protocol', 'records'];
+      views.forEach(v => {
+        const viewEl = document.getElementById(`view${v.charAt(0).toUpperCase() + v.slice(1)}`);
+        const navBtn = document.getElementById(`nav${v.charAt(0).toUpperCase() + v.slice(1)}Btn`);
+        if (viewEl) viewEl.classList.add('hidden');
+        if (navBtn) {
+          navBtn.className = "px-3 py-1.5 rounded-full text-[var(--text-muted)] hover:text-[var(--text-primary)] text-xs font-medium border border-transparent transition flex items-center gap-1.5";
+        }
+      });
+
+      const activeView = document.getElementById(`view${tab.charAt(0).toUpperCase() + tab.slice(1)}`);
+      const activeNavBtn = document.getElementById(`nav${tab.charAt(0).toUpperCase() + tab.slice(1)}Btn`);
+      if (activeView) activeView.classList.remove('hidden');
+      if (activeNavBtn) {
+        activeNavBtn.className = "px-3 py-1.5 rounded-full bg-[var(--surface-card-hover)] text-[var(--text-primary)] text-xs font-semibold border border-[var(--border-highlight)] transition flex items-center gap-1.5";
+      }
+
+      updateHeading();
+
+      if (tab === 'stations') {
+        renderPushupSlots();
+        renderStudentQueue();
+      } else if (tab === 'analytics') {
+        renderAnalyticsVisuals();
+      } else if (tab === 'students') {
+        renderStudentDirectory();
+        renderStudentDossier(selectedStudentId);
+      } else if (tab === 'records') {
+        renderRecordsTable();
+        fetchCloudRecords();
+      }
+    }
+
+    // --- ANALYTICS ENGINE & SENSOR TELEMETRY ---
+    function renderAnalyticsVisuals() {
+      const matrix = document.getElementById('telemetryMatrix');
+      matrix.innerHTML = '';
+      const colors = ['#38BDF8', '#FF842B', 'var(--text-primary)', 'var(--border-subtle)'];
+      for (let i = 0; i < 42; i++) {
+        const d = document.createElement('div');
+        d.className = "w-2.5 h-2.5 rounded-full";
+        d.style.backgroundColor = i < 35 ? colors[Math.floor(Math.random() * 3)] : 'var(--border-subtle)';
+        matrix.appendChild(d);
+      }
+    }
+
+    // --- STUDENTS DIRECTORY & PERSONAL DOSSIER ---
+    function renderStudentDirectory() {
+      const q = document.getElementById('rosterSearchInput')?.value.toLowerCase() || '';
+      const list = document.getElementById('studentDirectoryList');
+      list.innerHTML = '';
+
+      const filtered = studentRoster.filter(s => s.name.toLowerCase().includes(q) || s.className.toLowerCase().includes(q));
+
+      filtered.forEach(student => {
+        const isSel = student.id === selectedStudentId;
+        const item = document.createElement('div');
+        item.onclick = () => renderStudentDossier(student.id);
+        item.className = `p-3 rounded-xl border cursor-pointer transition flex items-center justify-between ${
+          isSel ? 'bg-[var(--surface-card-hover)] border-[#38BDF8]' : 'bg-[var(--surface-inner)] border-[var(--border-subtle)] hover:bg-[var(--surface-card-hover)]'
+        }`;
+
+        item.innerHTML = `
+          <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-lg bg-[var(--surface-card)] flex items-center justify-center font-bold text-xs text-[#38BDF8]">
+              ${student.name.split(' ').map(n=>n[0]).join('').slice(0,2)}
+            </div>
+            <div>
+              <div class="text-xs font-bold text-[var(--text-primary)]">${student.name}</div>
+              <div class="text-[10px] text-[var(--text-muted)] font-mono">${student.className}</div>
+            </div>
+          </div>
+          <div class="text-right">
+            <div class="text-xs font-mono font-bold text-[#38BDF8]">${student.pb > 0 ? student.pb + ' pb' : '-- pb'}</div>
+            <div class="text-[9px] uppercase font-bold text-[var(--text-muted)]">${student.pb > 0 ? student.tier : 'BARU'}</div>
+          </div>
+        `;
+        list.appendChild(item);
+      });
+    }
+
+    function renderStudentDossier(studentId) {
+      selectedStudentId = studentId;
+      const student = studentRoster.find(s => s.id === studentId) || studentRoster[0];
+
+      document.getElementById('dossierName').innerText = student.name;
+      document.getElementById('dossierId').innerText = `MY-${student.id}`;
+      document.getElementById('dossierCohort').innerText = student.className;
+      document.getElementById('dossierPB').innerText = student.pb > 0 ? student.pb : '--';
+      document.getElementById('dossierCadence').innerText = student.cadence;
+      document.getElementById('dossierAccuracy').innerText = student.accuracy;
+
+      const tierBadge = document.getElementById('dossierTier');
+      if (student.pb > 0) {
+        tierBadge.innerText = `${student.tier.toUpperCase()}`;
+        tierBadge.className = student.tier === 'Emas' ? "text-xs font-bold px-3 py-1 rounded-full bg-[#38BDF8]/15 text-[#38BDF8] font-mono-tabular" :
+                              (student.tier === 'Perak' ? "text-xs font-bold px-3 py-1 rounded-full bg-[var(--text-primary)]/15 text-[var(--text-primary)] font-mono-tabular" : "text-xs font-bold px-3 py-1 rounded-full bg-[#FF842B]/15 text-[#FF842B] font-mono-tabular");
+      } else {
+        tierBadge.innerText = "BELUM UJI";
+        tierBadge.className = "text-xs font-bold px-3 py-1 rounded-full bg-[var(--surface-inner)] text-[var(--text-muted)] border border-[var(--border-subtle)] font-mono-tabular";
+      }
+
+      // Trials list
+      const container = document.getElementById('dossierTrialsList');
+      container.innerHTML = '';
+      if (!student.trials || student.trials.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-4 text-xs font-mono text-[var(--text-muted)]">
+            Tiada rekod percubaan tersimpan. Sedia untuk ujian push-up live.
+          </div>
+        `;
+      } else {
+        student.trials.forEach((score, idx) => {
+          container.innerHTML += `
+            <div class="flex items-center justify-between text-xs py-1.5 px-3 rounded-xl bg-[var(--surface-inner)] border border-[var(--border-subtle)]">
+              <span class="text-[var(--text-muted)] font-mono-tabular">${currentLang === 'ms' ? 'Percubaan' : 'Trial'} 0${student.trials.length - idx}</span>
+              <div class="flex items-center gap-3">
+                <span class="font-bold text-[var(--text-primary)] font-mono-tabular text-sm">${score} ${currentLang === 'ms' ? 'ulangan' : 'reps'}</span>
+                <span class="text-[10px] font-bold ${score >= 20 ? 'text-[#38BDF8]' : 'text-[#FF842B]'}">${score >= 20 ? (currentLang === 'ms' ? 'LULUS' : 'PASS') : 'RETEST'}</span>
+              </div>
+            </div>
+          `;
+        });
+      }
+
+      renderStudentDirectory();
+    }
+
+    // --- STATIONS ARENA: 5 IOT SMART STATIONS (ALL AUTOMATED IOT PUCKS - REQUEST 1) ---
+    function renderPushupSlots() {
+      const container = document.getElementById('pushupSlotsContainer');
+      if (!container) return;
+      container.innerHTML = '';
+
+      const studentLabel = currentLang === 'ms' ? `PELAJAR` : `STUDENT`;
+      const pbLabel = currentLang === 'ms' ? `PB:` : `PB:`;
+      const repUnit = currentLang === 'ms' ? `rep` : `reps`;
+      const counterSubtitle = currentLang === 'ms' ? `ULANGAN` : `REPS`;
+      const posLabel = currentLang === 'ms' ? `Posisi:` : `Form:`;
+
+      const selectedClass = document.getElementById('classFilterSelect')?.value || '5 Cemerlang';
+      const cohortStudents = studentRoster.filter(s => s.className === selectedClass);
+
+      pushupSlots.forEach((slot, idx) => {
+        let assignedStudent = studentRoster.find(s => s.id === slot.studentId);
+        if (!assignedStudent || assignedStudent.className !== selectedClass) {
+          assignedStudent = cohortStudents[idx] || cohortStudents[0];
+          slot.studentId = assignedStudent.id;
+        }
+
+        let optionsHtml = '';
+        cohortStudents.forEach(s => {
+          optionsHtml += `<option value="${s.id}" ${s.id === slot.studentId ? 'selected' : ''}>${s.name}</option>`;
+        });
+
+        const distNum = parseFloat(slot.dist) || 0.0;
+        const isDown = distNum <= 4.0 || slot.isDown;
+        const card = document.createElement('div');
+
+        // =====================================================================
+        // STESEN 01: HERO CARD (ESP32 HARDWARE MASTER) - SPAN 2 COLS
+        // =====================================================================
+        if (idx === 0) {
+          // Klasifikasi Biomekanik Ketepatan Sensor Push-Up
+          let cardBorderClass = "border border-[var(--border-subtle)]";
+          let formPillBg = "bg-[var(--surface-inner)] border border-[var(--border-subtle)]";
+          let formDot = "bg-neutral-600";
+          let formTextClass = "text-[var(--text-muted)]";
+          let formLabel = `MENUNGGU ATLET (${distNum.toFixed(1)}cm)`;
+
+          if (distNum <= 4.0 || isDown) {
+            // Fasa 1: Sentuhan Dada Sah (Inflection Point Push-Up)
+            cardBorderClass = "border-2 border-[#FF842B] shadow-xl shadow-[#FF842B]/25";
+            formPillBg = "bg-[#FF842B]/20 border border-[#FF842B]/50";
+            formDot = "bg-[#FF842B] animate-pulse";
+            formTextClass = "text-[#FF842B]";
+            formLabel = `DADA SENTUH • SAH (${distNum.toFixed(1)}cm)`;
+          } else if (distNum > 4.0 && distNum < 18.0) {
+            // Fasa 2: Pergerakan Tolak / Turun (Mid-rep transition)
+            cardBorderClass = "border-2 border-amber-400/80 shadow-md shadow-amber-400/20";
+            formPillBg = "bg-amber-400/10 border border-amber-400/30";
+            formDot = "bg-amber-400 animate-pulse";
+            formTextClass = "text-amber-400";
+            formLabel = `FASA TOLAK / TURUN (${distNum.toFixed(1)}cm)`;
+          } else if (distNum >= 18.0 && distNum <= 38.0) {
+            // Fasa 3: Sokong Hadapan (Plank Kunci / Sedia)
+            cardBorderClass = "border-2 border-[#38BDF8] shadow-lg shadow-[#38BDF8]/20";
+            formPillBg = "bg-[#38BDF8]/10 border border-[#38BDF8]/30";
+            formDot = "bg-[#38BDF8]";
+            formTextClass = "text-[#38BDF8]";
+            formLabel = `SOKONG HADAPAN • SEDIA (${distNum.toFixed(1)}cm)`;
+          } else {
+            // Fasa 4: Luar Julat / Tiada Atlet di Atas Sensor (> 38cm, contohnya 198.3cm di atas meja)
+            cardBorderClass = "border border-[var(--border-subtle)]";
+            formPillBg = "bg-[var(--surface-inner)] border border-[var(--border-subtle)]";
+            formDot = "bg-neutral-600";
+            formTextClass = "text-[var(--text-muted)]";
+            formLabel = `MENUNGGU ATLET (${distNum.toFixed(1)}cm)`;
+          }
+
+          // Status Sambungan Hardware (USB, Wi-Fi atau Firebase Cloud)
+          let badgeText = 'OFFLINE';
+          let badgeClass = 'bg-[var(--surface-inner)] text-[var(--text-muted)] border border-[var(--border-subtle)]';
+          let dotPing = 'bg-neutral-600';
+
+          if (isSerialConnected) {
+            badgeText = 'USB LIVE';
+            badgeClass = 'bg-[#38BDF8]/20 text-[#38BDF8] border border-[#38BDF8]/40';
+            dotPing = 'bg-[#38BDF8] animate-pulse';
+          } else if (isWifiPolling) {
+            badgeText = 'WI-FI LIVE';
+            badgeClass = 'bg-[#38BDF8]/20 text-[#38BDF8] border border-[#38BDF8]/40';
+            dotPing = 'bg-[#38BDF8] animate-pulse';
+          } else if (isFirebaseConnected) {
+            badgeText = 'CLOUD LIVE';
+            badgeClass = 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30';
+            dotPing = 'bg-emerald-400 animate-pulse';
+          }
+
+          card.className = `col-span-1 sm:col-span-2 lg:col-span-2 bg-[var(--surface-card)] ${cardBorderClass} rounded-2xl p-2.5 md:p-3 flex flex-col justify-between h-full min-h-[270px] max-h-[315px] transition-all relative overflow-hidden`;
+
+          const pbDisplay = assignedStudent.pb > 0 ? `${assignedStudent.pb} ${repUnit}` : `-- ${repUnit}`;
+          const rangePct = Math.min(100, Math.max(0, (distNum / 35.0) * 100));
+
+          card.innerHTML = `
+            <!-- Top Hero Header -->
+            <div>
+              <div class="flex items-center justify-between pb-1.5 border-b border-[var(--border-subtle)] mb-1.5">
+                <div class="flex items-center gap-1.5">
+                  <span class="w-2 h-2 rounded-full ${dotPing}"></span>
+                  <span class="text-[11px] font-mono font-extrabold text-[#38BDF8] tracking-wider uppercase">STN 01 • ESP32 MASTER</span>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <span class="text-[9px] font-mono px-1.5 py-0.5 rounded ${badgeClass} font-bold tracking-wider">
+                    ${badgeText}
+                  </span>
+                  <span class="text-xs font-mono-tabular font-extrabold text-[var(--text-primary)] bg-[var(--surface-inner)] px-2 py-0.5 rounded-lg border border-[var(--border-subtle)]">${distNum.toFixed(1)} cm</span>
+                </div>
+              </div>
+
+              <!-- Student Assign & PB -->
+              <div class="grid grid-cols-2 gap-2 mb-1.5">
+                <div>
+                  <label class="block text-[8px] font-mono-tabular uppercase tracking-wider text-[var(--text-muted)] mb-0.5">${studentLabel}</label>
+                  <select onchange="reassignSlotStudent(0, this.value)" class="w-full bg-[var(--surface-inner)] border border-[var(--border-highlight)] rounded-lg px-2 py-1 text-[11px] font-bold text-[var(--text-primary)] focus:outline-none focus:border-[#38BDF8] cursor-pointer truncate">
+                    ${optionsHtml}
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-[8px] font-mono-tabular uppercase tracking-wider text-[var(--text-muted)] mb-0.5">REKOD TERBAIK</label>
+                  <div class="p-1 rounded-lg bg-[var(--surface-inner)] border border-[var(--border-subtle)] flex items-center justify-between text-[11px] font-mono h-[26px]">
+                    <span class="text-[var(--text-muted)] text-[9px]">${pbLabel}</span>
+                    <span class="font-extrabold text-[#38BDF8] text-xs">${pbDisplay}</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Compact Rep Counter with Biomechanical Range Bar -->
+              <div class="py-2 px-3 bg-[var(--surface-inner)] rounded-xl border border-[var(--border-subtle)] text-center mb-1.5 relative overflow-hidden">
+                <div class="text-5xl font-black font-display font-mono-tabular text-[var(--text-primary)] leading-none my-0.5 tracking-tight">${slot.reps}</div>
+                <div class="text-[9px] font-extrabold uppercase tracking-widest text-[#38BDF8] mt-1 flex items-center justify-center gap-2">
+                  <span>${counterSubtitle}</span>
+                  <span class="text-[8px] px-1.5 py-0.2 rounded-full ${slot.reps >= 20 ? 'bg-[#38BDF8]/20 text-[#38BDF8]' : 'bg-[var(--surface-card)] text-[var(--text-muted)]'} font-mono">${slot.reps >= 20 ? 'LULUS' : 'SASARAN: 20'}</span>
+                </div>
+
+                <!-- Live Biomechanical Distance Radar / Range Bar -->
+                <div class="mt-1.5 px-1">
+                  <div class="flex items-center justify-between text-[8px] font-mono text-[var(--text-muted)] mb-0.5">
+                    <span class="${distNum <= 4.0 ? 'text-[#FF842B] font-bold' : ''}">0cm (≤4cm)</span>
+                    <span class="${distNum > 4.0 && distNum < 18.0 ? 'text-amber-400 font-bold' : ''}">TOLAK</span>
+                    <span class="${distNum >= 18.0 && distNum <= 38.0 ? 'text-[#38BDF8] font-bold' : ''}">KUNCI (≥18cm)</span>
+                  </div>
+                  <div class="w-full h-1.5 bg-[var(--surface-card)] rounded-full overflow-hidden relative border border-[var(--border-subtle)] flex">
+                    <div class="w-[15%] h-full bg-[#FF842B]/40 border-r border-[#FF842B]"></div>
+                    <div class="w-[45%] h-full bg-amber-500/20 border-r border-amber-500/30"></div>
+                    <div class="w-[40%] h-full bg-[#38BDF8]/25"></div>
+                    <!-- Live indicator needle -->
+                    <div class="absolute top-0 bottom-0 w-2 bg-white rounded-full shadow-md transition-all duration-100 -ml-1" style="left: ${rangePct}%;"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Bottom Section: Form Status Pill -->
+            <div>
+              <div class="flex items-center justify-between p-1 rounded-lg ${formPillBg}">
+                <span class="text-[10px] font-semibold text-[var(--text-sub)]">${posLabel}</span>
+                <span class="font-mono font-extrabold text-[11px] px-2 py-0.2 rounded flex items-center ${formTextClass}">
+                  <span class="w-1.5 h-1.5 rounded-full ${formDot} inline-block mr-1.5"></span>
+                  ${formLabel}
+                </span>
+              </div>
+            </div>
+          `;
+          container.appendChild(card);
+          return;
+        }
+
+        // =====================================================================
+        // STESEN 02 HINGGA 05: IOT EXPANSION SLOTS (STANDBY)
+        // =====================================================================
+        const pbDisplay = assignedStudent.pb > 0 ? `${assignedStudent.pb} ${repUnit}` : `-- ${repUnit}`;
+        card.className = `col-span-1 bg-[var(--surface-inner)] border border-[var(--border-subtle)] rounded-2xl p-2.5 flex flex-col justify-between h-full min-h-[270px] max-h-[315px] transition-all relative overflow-hidden opacity-75`;
+
+        const stnLabel = `STN 0${slot.slotId} • STANDBY`;
+
+        card.innerHTML = `
+          <!-- Top Section -->
+          <div>
+            <div class="flex items-center justify-between pb-1.5 border-b border-[var(--border-subtle)] mb-1.5">
+              <div class="flex items-center gap-1">
+                <span class="w-1.5 h-1.5 rounded-full bg-neutral-600"></span>
+                <span class="text-[10px] font-mono font-bold text-[var(--text-muted)]">${stnLabel}</span>
+              </div>
+              <span class="text-[9px] font-mono text-[var(--text-muted)] bg-[var(--surface-card)] px-1.5 py-0.2 rounded">STANDBY</span>
+            </div>
+
+            <!-- Student Selection Dropdown -->
+            <label class="block text-[8px] font-mono-tabular uppercase tracking-wider text-[var(--text-muted)] mb-0.5">${studentLabel}</label>
+            <select onchange="reassignSlotStudent(${idx}, this.value)" class="w-full bg-[var(--surface-card)] border border-[var(--border-subtle)] rounded-lg px-2 py-1 text-[11px] font-bold text-[var(--text-primary)] focus:outline-none focus:border-[#38BDF8] cursor-pointer mb-1.5 truncate">
+              ${optionsHtml}
+            </select>
+
+            <!-- Personal Best Line -->
+            <div class="text-[10px] text-[var(--text-sub)] mb-1.5 flex items-center justify-between font-mono">
+              <span class="text-[var(--text-muted)]">${pbLabel}</span>
+              <span class="font-bold text-[var(--text-primary)] whitespace-nowrap">${pbDisplay}</span>
+            </div>
+
+            <!-- Rep Counter -->
+            <div class="py-2 px-2 bg-[var(--surface-card)] rounded-xl border border-[var(--border-subtle)] text-center mb-1.5">
+              <div class="text-4xl font-black font-display font-mono-tabular text-[var(--text-muted)] leading-none my-0.5">${slot.reps}</div>
+              <div class="text-[8px] font-bold uppercase tracking-widest text-[var(--text-muted)] mt-0.5">${counterSubtitle}</div>
+            </div>
+          </div>
+
+          <!-- Bottom Section: Form Status Pill -->
+          <div>
+            <div class="flex items-center justify-between p-1 rounded-lg bg-[var(--surface-card)] border border-[var(--border-subtle)]">
+              <span class="text-[10px] font-semibold text-[var(--text-sub)]">${posLabel}</span>
+              <span class="font-mono font-bold text-[10px] px-1 rounded text-[var(--text-muted)] flex items-center">
+                <span class="w-1.5 h-1.5 rounded-full bg-neutral-600 inline-block mr-1"></span>STANDBY
+              </span>
+            </div>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function reassignSlotStudent(slotIdx, studentId) {
+      pushupSlots[slotIdx].studentId = studentId;
+      pushupSlots[slotIdx].reps = 0;
+      pushupSlots[slotIdx].isDown = false;
+      pushupSlots[slotIdx].dist = 36;
+      renderPushupSlots();
+      renderStudentQueue();
+    }
+
+    function manualSlotRep(slotIdx) {
+      // Kept for backward compatibility if ever called
+      pushupSlots[slotIdx].reps++;
+      playBeep(1200, 0.08);
+      renderPushupSlots();
+      renderStudentQueue();
+    }
+
+    // --- REKOD & STATUS PELAJAR (SENARAI LENGKAP SEMUA PELAJAR KOHORT) ---
+    function renderStudentQueue() {
+      const container = document.getElementById('studentQueueList');
+      if (!container) return;
+      container.innerHTML = '';
+
+      const selectedClass = document.getElementById('classFilterSelect')?.value || '5 Cemerlang';
+      const classStudents = studentRoster.filter(s => s.className === selectedClass);
+
+      let activeCount = 0;
+      let waitingCount = 0;
+      let doneCount = 0;
+
+      classStudents.forEach(student => {
+        // Semak sama ada pelajar sedang aktif di mana-mana stesen
+        const activeSlot = pushupSlots.find(s => s.studentId === student.id);
+        // Semak sama ada pelajar telah mempunyai rekod selesai dalam log
+        const lastLog = historicalLogs.find(l => l.student === student.name && l.className === selectedClass);
+
+        const item = document.createElement('div');
+        item.className = "p-1.5 rounded-xl bg-[var(--surface-inner)] border border-[var(--border-subtle)] flex items-center justify-between text-xs transition hover:border-[var(--border-highlight)]";
+
+        if (activeSlot) {
+          activeCount++;
+          item.classList.add('border-[#38BDF8]/40', 'bg-[#38BDF8]/5');
+          item.innerHTML = `
+            <div class="flex items-center gap-2 truncate">
+              <span class="w-2 h-2 rounded-full bg-[#38BDF8] animate-ping flex-shrink-0"></span>
+              <div class="truncate">
+                <div class="font-bold text-[var(--text-primary)] text-[11px] truncate">${student.name}</div>
+                <div class="text-[9px] font-mono text-[#38BDF8] flex items-center gap-1.5">
+                  <span class="px-1 py-0.2 rounded bg-[#38BDF8]/20 font-bold text-[#38BDF8]">STN 0${activeSlot.slotId}</span>
+                  <span>•</span>
+                  <span class="${activeSlot.isDown ? 'text-[#FF842B] font-bold' : 'text-[var(--text-muted)]'}">${activeSlot.isDown ? 'DADA SENTUH' : 'SOKONG'}</span>
+                </div>
+              </div>
+            </div>
+            <div class="text-right flex-shrink-0 ml-2">
+              <div class="font-mono-tabular font-black text-xs text-[var(--text-primary)]">${activeSlot.reps} <span class="text-[9px] font-normal text-[var(--text-muted)]">rep</span></div>
+              <span class="text-[8px] font-mono uppercase px-1.5 py-0.2 rounded bg-[#38BDF8]/20 text-[#38BDF8] font-bold">SEDANG UJI</span>
+            </div>
+          `;
+        } else if (lastLog) {
+          doneCount++;
+          item.innerHTML = `
+            <div class="flex items-center gap-2 truncate">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 flex-shrink-0"></span>
+              <div class="truncate">
+                <div class="font-semibold text-[var(--text-sub)] text-[11px] truncate">${student.name}</div>
+                <div class="text-[9px] font-mono text-emerald-400 flex items-center gap-1">
+                  <span>${lastLog.reps} rep</span>
+                  <span>•</span>
+                  <span>${lastLog.tier}</span>
+                </div>
+              </div>
+            </div>
+            <div class="text-right flex-shrink-0 ml-2">
+              <span class="text-[8px] font-mono uppercase px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-400 font-bold">${lastLog.status}</span>
+            </div>
+          `;
+        } else {
+          waitingCount++;
+          item.innerHTML = `
+            <div class="flex items-center gap-2 truncate">
+              <span class="w-1.5 h-1.5 rounded-full bg-[#FF842B] flex-shrink-0"></span>
+              <div class="truncate">
+                <div class="font-bold text-[var(--text-primary)] text-[11px] truncate">${student.name}</div>
+                <div class="text-[9px] font-mono text-[var(--text-muted)]">PB: ${student.pb > 0 ? student.pb + ' rep' : '-- rep'}</div>
+              </div>
+            </div>
+            <div class="text-right flex-shrink-0 ml-2">
+              <span class="text-[8px] font-mono uppercase px-1.5 py-0.5 rounded bg-[#FF842B]/20 text-[#FF842B] font-bold">BELUM UJI</span>
+            </div>
+          `;
+        }
+
+        container.appendChild(item);
+      });
+
+      // Update Quick Counters
+      const cntSedang = document.getElementById('cntSedangUji');
+      const cntBelum = document.getElementById('cntBelumUji');
+      const cntSelesai = document.getElementById('cntSelesai');
+      const queueBadge = document.getElementById('queueProgressBadge');
+      const summaryEl = document.getElementById('queueCompletionSummary');
+
+      if (cntSedang) cntSedang.innerText = activeCount;
+      if (cntBelum) cntBelum.innerText = waitingCount;
+      if (cntSelesai) cntSelesai.innerText = doneCount;
+      if (queueBadge) queueBadge.innerText = `${activeCount} AKTIF • ${waitingCount} GILIRAN`;
+      if (summaryEl) summaryEl.innerText = `${selectedClass} (${classStudents.length} Pelajar)`;
+    }
+
+    function renderPushupTimeline() {
+      renderStudentQueue();
+    }
+
+    // Penukaran Kohort Secara Automatik menyelaraskan stesen 01-05
+    function handleCohortChange() {
+      const selectedClass = document.getElementById('classFilterSelect')?.value || '5 Cemerlang';
+      const cohortStudents = studentRoster.filter(s => s.className === selectedClass);
+
+      pushupSlots.forEach((slot, idx) => {
+        if (cohortStudents[idx]) {
+          slot.studentId = cohortStudents[idx].id;
+        } else if (cohortStudents[0]) {
+          slot.studentId = cohortStudents[0].id;
+        }
+        slot.reps = 0;
+        slot.isDown = false;
+        slot.dist = 0.0;
+      });
+
+      renderAll();
+    }
+
+    // --- SYNCHRONIZED TIMER LOGIC ---
+    function togglePushupSession() {
+      if (!sessionEngine.isActive) {
+        startPushupSession();
+      } else {
+        pausePushupSession();
+      }
+    }
+
+    function startPushupSession() {
+      sessionEngine.isActive = true;
+      sendHardwareCommand("START");
+      playBeep(880, 0.12, 'triangle');
+
+      document.getElementById('stationStartText').innerText = currentLang === 'ms' ? "PAUSE" : "PAUSE";
+      document.getElementById('stationStartBtn').className = "px-5 py-2 rounded-full bg-[#FF842B] hover:bg-[#e67524] text-white font-bold text-xs uppercase tracking-wider transition active:scale-95 flex items-center gap-1.5 shadow-md";
+      document.getElementById('stationClockStatus').innerText = currentLang === 'ms' ? "BERSEDIA • KIRAAN UNDUR 3... 2... 1..." : "GET READY • COUNTDOWN 3... 2... 1...";
+      document.getElementById('stationClockStatus').className = "text-xs font-bold text-[#38BDF8] animate-pulse";
+
+      // Hentikan sebarang timer lama
+      clearInterval(sessionEngine.timerId);
+      sessionEngine.timerId = null;
+
+      // Jika dalam mod luar talian (tanpa ESP32), mulakan kiraan automatik selepas 3.2s
+      if (!isFirebaseConnected && !isSerialConnected && !isWifiPolling) {
+        setTimeout(() => {
+          if (!sessionEngine.isActive) return;
+          sessionEngine.timeRemaining = sessionEngine.duration;
+          sessionEngine.timerId = setInterval(() => {
+            sessionEngine.timeRemaining--;
+            updatePushupClock();
+            if (sessionEngine.timeRemaining <= 0) {
+              finishPushupSession();
+            }
+          }, 1000);
+        }, 3200);
+      }
+
+      if (sessionEngine.simId) {
+        clearInterval(sessionEngine.simId);
+        sessionEngine.simId = null;
+      }
+    }
+
+    function pausePushupSession() {
+      sessionEngine.isActive = false;
+      sendHardwareCommand("STOP");
+      clearInterval(sessionEngine.timerId);
+      sessionEngine.timerId = null;
+      if (sessionEngine.simId) clearInterval(sessionEngine.simId);
+
+      document.getElementById('stationStartText').innerText = currentLang === 'ms' ? "SAMBUNG" : "RESUME";
+      document.getElementById('stationStartBtn').className = "px-5 py-2 rounded-full bg-[#38BDF8] hover:bg-[#0EA5E9] text-black font-bold text-xs uppercase tracking-wider transition active:scale-95 flex items-center gap-1.5 shadow-md";
+      document.getElementById('stationClockStatus').innerText = currentLang === 'ms' ? "DIHENTIKAN SEMENTARA" : "PAUSED";
+      document.getElementById('stationClockStatus').className = "text-xs font-bold text-[var(--text-primary)]";
+    }
+
+    function finishPushupSession() {
+      sessionEngine.isActive = false;
+      sendHardwareCommand("RESET");
+      clearInterval(sessionEngine.timerId);
+      sessionEngine.timerId = null;
+      if (sessionEngine.simId) clearInterval(sessionEngine.simId);
+
+      // Nada penamat mesra telinga (dua nada lembut, tidak membingitkan)
+      playBeep(587.33, 0.15, 'sine');
+      setTimeout(() => playBeep(880, 0.35, 'sine'), 160);
+
+      document.getElementById('stationStartText').innerText = currentLang === 'ms' ? "MULA UJIAN 60S" : "START 60S TEST";
+      document.getElementById('stationStartBtn').className = "px-5 py-2 rounded-full bg-[#38BDF8] hover:bg-[#0EA5E9] text-black font-bold text-xs uppercase tracking-wider transition active:scale-95 flex items-center gap-1.5 shadow-md";
+      document.getElementById('stationClockStatus').innerText = currentLang === 'ms' ? "SELESAI 1 MINIT • DISIMPAN KE DB" : "FINISHED • ARCHIVED TO DB";
+      document.getElementById('stationClockStatus').className = "text-xs font-bold text-[#38BDF8]";
+
+      // Archive to DB - Hanya simpan Stesen 1 atau stesen yang ada ulangan
+      const cls = document.getElementById('classFilterSelect').value;
+      const now = new Date();
+      const timeStr = now.toLocaleDateString() + " " + now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+      pushupSlots.forEach(slot => {
+        if (slot.slotId > 1 && slot.reps === 0) return;
+
+        const student = studentRoster.find(s => s.id === slot.studentId);
+        if (student) {
+          student.trials.unshift(slot.reps);
+          if (slot.reps > student.pb) student.pb = slot.reps;
+        }
+
+        historicalLogs.unshift({
+          timestamp: timeStr,
+          className: cls,
+          station: slot.slotId,
+          student: student ? student.name : "Unknown",
+          reps: slot.reps,
+          tier: slot.reps >= 25 ? "Emas" : (slot.reps >= 20 ? "Perak" : "Gangsa"),
+          status: slot.reps >= 15 ? (currentLang === 'ms' ? "LULUS" : "PASS") : "RETEST"
+        });
+
+        // Simpan rekod kekal ke Firebase Cloud
+        fetch(`${FIREBASE_DB_URL}/records.json`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            timestamp: timeStr,
+            className: cls,
+            station: slot.slotId,
+            student: student ? student.name : "Unknown",
+            reps: slot.reps,
+            tier: slot.reps >= 25 ? "Emas" : (slot.reps >= 20 ? "Perak" : "Gangsa"),
+            status: slot.reps >= 15 ? (currentLang === 'ms' ? "LULUS" : "PASS") : "RETEST"
+          })
+        }).catch(() => {});
+      });
+
+      localStorage.setItem('pushup_smk_banggi_records', JSON.stringify(historicalLogs));
+      renderPushupSlots();
+      renderStudentQueue();
+    }
+
+    function resetPushupSession() {
+      sessionEngine.isActive = false;
+      sendHardwareCommand("RESET");
+      clearInterval(sessionEngine.timerId);
+      if (sessionEngine.simId) clearInterval(sessionEngine.simId);
+
+      sessionEngine.timeRemaining = sessionEngine.duration;
+      pushupSlots.forEach(s => { s.reps = 0; s.isDown = false; s.dist = 0.0; });
+      lastHardwareRep = 0;
+      updatePushupClock();
+
+      document.getElementById('stationStartText').innerText = currentLang === 'ms' ? "MULA UJIAN 60S" : "START 60S TEST";
+      document.getElementById('stationStartBtn').className = "px-5 py-2 rounded-full bg-[#38BDF8] hover:bg-[#0EA5E9] text-black font-bold text-xs uppercase tracking-wider transition active:scale-95 flex items-center gap-1.5 shadow-md";
+      document.getElementById('stationClockStatus').innerText = currentLang === 'ms' ? "SEDIA • SENSOR MENGESAN" : "READY • SENSOR SAMPLING";
+      document.getElementById('stationClockStatus').className = "text-xs font-bold text-[#38BDF8]";
+
+      renderPushupSlots();
+      renderStudentQueue();
+    }
+
+    function updatePushupClock() {
+      const min = Math.floor(sessionEngine.timeRemaining / 60).toString().padStart(2, '0');
+      const sec = (sessionEngine.timeRemaining % 60).toString().padStart(2, '0');
+      document.getElementById('stationClockDisplay').innerText = `${min}:${sec}`;
+    }
+
+    // --- RECORDS DB TABLE ---
+    function renderRecordsTable() {
+      const tbody = document.getElementById('fullRecordsTableBody');
+      tbody.innerHTML = '';
+      if (historicalLogs.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="7" class="py-8 text-center text-xs font-mono text-[var(--text-muted)]">
+              Tiada rekod tersimpan. Jalankan ujian 60 saat untuk merekod data push-up sebenar.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+      historicalLogs.forEach(r => {
+        const badgeColor = r.tier === 'Emas' ? 'text-[#38BDF8]' : (r.tier === 'Perak' ? 'text-[var(--text-primary)]' : 'text-[#FF842B]');
+        tbody.innerHTML += `
+          <tr class="hover:bg-[var(--surface-card-hover)] transition">
+            <td class="py-3 px-4 text-[var(--text-muted)]">${r.timestamp}</td>
+            <td class="py-3 px-4 font-semibold text-[var(--text-primary)]">${r.className}</td>
+            <td class="py-3 px-4 font-mono text-[var(--text-sub)]">${currentLang === 'ms' ? 'Stesen' : 'Station'} 0${r.station}</td>
+            <td class="py-3 px-4 font-bold text-[var(--text-primary)]">${r.student}</td>
+            <td class="py-3 px-4 font-black text-sm text-[var(--text-primary)]">${r.reps}</td>
+            <td class="py-3 px-4 font-bold ${badgeColor}">${r.tier}</td>
+            <td class="py-3 px-4 font-bold ${r.status === 'LULUS' || r.status === 'PASS' ? 'text-[#38BDF8]' : 'text-[#FF842B]'}">${r.status}</td>
+          </tr>
+        `;
+      });
+    }
+
+    // Muat turun rekod ujian pelajar dari Firebase Realtime Database
+    async function fetchCloudRecords() {
+      try {
+        const res = await fetch(`${FIREBASE_DB_URL}/records.json`);
+        if (res.ok) {
+          const data = await res.json();
+          if (data && typeof data === 'object') {
+            const cloudLogs = Object.values(data);
+            cloudLogs.forEach(cl => {
+              const exists = historicalLogs.some(hl => hl.timestamp === cl.timestamp && hl.student === cl.student);
+              if (!exists) {
+                historicalLogs.unshift({
+                  timestamp: typeof cl.timestamp === 'string' && cl.timestamp.includes('T') ? new Date(cl.timestamp).toLocaleDateString() + ' ' + new Date(cl.timestamp).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}) : cl.timestamp,
+                  className: cl.className || '5 Cemerlang',
+                  station: cl.station || 1,
+                  student: cl.student || 'Pelajar',
+                  reps: cl.reps || 0,
+                  tier: cl.reps >= 25 ? 'Emas' : (cl.reps >= 20 ? 'Perak' : 'Gangsa'),
+                  status: cl.status || (cl.reps >= 15 ? 'LULUS' : 'RETEST')
+                });
+              }
+            });
+            renderRecordsTable();
+          }
+        }
+      } catch (err) {
+        console.log('[Firebase Cloud] Gagal memuat turun rekod awan:', err);
+      }
+    }
+
+    function exportCSV() {
+      if (historicalLogs.length === 0) {
+        alert(currentLang === 'ms' ? "Tiada rekod untuk dieksport." : "No records to export.");
+        return;
+      }
+      let csv = "TIMESTAMP,CLASS,STATION,STUDENT_NAME,REPS_1_MIN,TIER,STATUS\n";
+      historicalLogs.forEach(r => {
+        csv += `"${r.timestamp}","${r.className}","Station 0${r.station}","${r.student}",${r.reps},"${r.tier}","${r.status}"\n`;
+      });
+
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `SMKBanggi_PushUp_Test_${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    }
+
+    function clearAllLogs() {
+      if (confirm(currentLang === 'ms' ? "Padamkan semua log pangkalan data?" : "Clear all database logs?")) {
+        historicalLogs = [];
+        localStorage.removeItem('pushup_smk_banggi_records');
+        renderRecordsTable();
+      }
+    }
+
+    // =========================================================================
+    // FASA A: IOT HARDWARE ENGINE (WEB SERIAL & WI-FI REST API SYNC)
+    // =========================================================================
+    let isSerialConnected = false;
+    let serialPort = null;
+    let serialReader = null;
+    let isWifiPolling = false;
+    let wifiPollTimer = null;
+    let lastHardwareRep = 0;
+
+    // Hantar arahan kawalan dua-arah ke ESP32 (Web Master -> ESP32)
+    async function sendHardwareCommand(cmd) {
+      const route = cmd.toLowerCase() === "start" ? "start" : (cmd.toLowerCase() === "reset" ? "reset" : "stop");
+
+      // 1. Sentiasa selaraskan arahan ke Firebase Cloud (Berfungsi serta-merta tanpa perlu setup)
+      try {
+        fetch(`${FIREBASE_DB_URL}/stations/station_1/control.json`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ cmd: route, timestamp: Date.now() })
+        }).then(() => {
+          console.log("[Web Master] Arahan berjaya dihantar ke Firebase Cloud:", route);
+        }).catch(() => {});
+      } catch (e) {}
+
+      // 2. Jika sambungan Web Serial (USB) aktif
+      if (isSerialConnected && serialPort && serialPort.writable) {
+        try {
+          const encoder = new TextEncoder();
+          const writer = serialPort.writable.getWriter();
+          await writer.write(encoder.encode(cmd + "\n"));
+          writer.releaseLock();
+          console.log("[Web Master] Arahan dihantar via Web Serial:", cmd);
+        } catch (err) {
+          console.error("Ralat hantar Web Serial:", err);
+        }
+      }
+
+      // 3. Jika sambungan Wi-Fi REST API aktif
+      if (isWifiPolling) {
+        const ip = (document.getElementById('espIpInput')?.value || "192.168.4.1").trim();
+        try {
+          fetch(`http://${ip}/${route}`).catch(() => {});
+          console.log("[Web Master] Arahan dihantar via Wi-Fi:", route);
+        } catch (err) {}
+      }
+    }
+
+    function updateHardwareUI(connected, badgeText, subText, isWarning = false) {
+      const dot = document.getElementById('hwStatusDot');
+      const badge = document.getElementById('hwBadge');
+      const sub = document.getElementById('hwSubText');
+
+      if (!dot || !badge || !sub) return;
+
+      if (connected) {
+        dot.className = "w-3 h-3 rounded-full bg-[#38BDF8] animate-pulse";
+        badge.className = "text-[9px] font-mono font-bold px-2 py-0.5 rounded bg-[#38BDF8]/20 text-[#38BDF8]";
+        badge.innerText = badgeText;
+        sub.innerText = subText;
+      } else if (isWarning) {
+        dot.className = "w-3 h-3 rounded-full bg-[#FF842B] animate-pulse";
+        badge.className = "text-[9px] font-mono font-bold px-2 py-0.5 rounded bg-[#FF842B]/20 text-[#FF842B]";
+        badge.innerText = badgeText;
+        sub.innerText = subText;
+      } else {
+        dot.className = "w-3 h-3 rounded-full bg-neutral-600";
+        badge.className = "text-[9px] font-mono font-bold px-2 py-0.5 rounded bg-[var(--surface-inner)] text-[var(--text-muted)]";
+        badge.innerText = badgeText || "MOD SIMULASI";
+        sub.innerText = subText || "Sambung ESP32 secara terus via USB (Web Serial) atau Wi-Fi REST";
+      }
+    }
+
+    // 1. WEB SERIAL API (Kabel USB Terus ke Chrome/Edge - Paling Pantas & Sifar Konfigurasi)
+    async function toggleWebSerial() {
+      if (isSerialConnected) {
+        disconnectWebSerial();
+        return;
+      }
+
+      if (!("serial" in navigator)) {
+        alert("Web Serial tidak disokong oleh pelayar web ini. Sila buka fail ini menggunakan Google Chrome atau Microsoft Edge, atau gunakan sambungan Wi-Fi.");
+        return;
+      }
+
+      try {
+        serialPort = await navigator.serial.requestPort();
+        await serialPort.open({ baudRate: 115200 });
+        isSerialConnected = true;
+
+        const btnText = document.getElementById('btnConnectSerialText');
+        if (btnText) btnText.innerText = "Putuskan USB";
+        updateHardwareUI(true, "STESEN 01: TERHUBUNG (USB COM)", "Data telemetri streaming langsung daripada ESP32");
+
+        const decoder = new TextDecoderStream();
+        serialPort.readable.pipeTo(decoder.writable);
+        const reader = decoder.readable.getReader();
+        serialReader = reader;
+
+        let buffer = "";
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          buffer += value;
+          let lines = buffer.split("\n");
+          buffer = lines.pop();
+          for (const line of lines) {
+            parseHardwarePacket(line.trim());
+          }
+        }
+      } catch (err) {
+        console.error("Ralat Web Serial:", err);
+        disconnectWebSerial();
+      }
+    }
+
+    function disconnectWebSerial() {
+      isSerialConnected = false;
+      const btnText = document.getElementById('btnConnectSerialText');
+      if (btnText) btnText.innerText = "Sambung USB (Web Serial)";
+      if (serialReader) {
+        try { serialReader.cancel(); } catch (e) {}
+        serialReader = null;
+      }
+      if (serialPort) {
+        try { serialPort.close(); } catch (e) {}
+        serialPort = null;
+      }
+      updateHardwareUI(false, "MOD SIMULASI", "Sambung ESP32 secara terus via USB (Web Serial) atau Wi-Fi REST");
+    }
+
+    // 2. WI-FI REST API POLLING (Tanpa Wayar / Gelanggang Sukan)
+    function toggleWifiPolling() {
+      if (isWifiPolling) {
+        clearInterval(wifiPollTimer);
+        isWifiPolling = false;
+        const btn = document.getElementById('btnConnectWifi');
+        if (btn) {
+          btn.innerText = "Sambung Wi-Fi";
+          btn.className = "px-3 py-1 rounded-full bg-[#38BDF8] text-black font-bold text-[11px] hover:bg-[#0EA5E9] transition active:scale-95";
+        }
+        updateHardwareUI(false, "MOD SIMULASI", "Sambung ESP32 secara terus via USB (Web Serial) atau Wi-Fi REST");
+        return;
+      }
+
+      const ip = (document.getElementById('espIpInput')?.value || "192.168.4.1").trim();
+      isWifiPolling = true;
+
+      const btn = document.getElementById('btnConnectWifi');
+      if (btn) {
+        btn.innerText = "Hentikan";
+        btn.className = "px-3 py-1 rounded-full bg-[#FF842B] text-white font-bold text-[11px] transition active:scale-95";
+      }
+
+      // Peringatan Polisi Keselamatan Pelayar (Mixed Content Blocking di Laman HTTPS seperti Netlify)
+      if (window.location.protocol === 'https:' && (ip.startsWith('192.168.') || ip.startsWith('10.') || ip.startsWith('172.'))) {
+        updateHardwareUI(false, "HTTPS RESTRICTED", "Pelayar web menyekat HTTP tempatan (" + ip + ") dari laman HTTPS. Sila aktifkan butang 'Firebase Cloud' di atas!", true);
+        alert("PERHATIAN:\nLaman web ini diakses melalui HTTPS (Netlify).\n\nPolisi keselamatan pelayar web (Chrome/Edge/Safari) menyekat sambungan ke IP tempatan HTTP (" + ip + ").\n\nUntuk menyambung ESP32 dari laman Netlify, sila gunakan butang 'Firebase Cloud' (Diselaraskan secara automatik).");
+        isWifiPolling = false;
+        return;
+      }
+
+      updateHardwareUI(false, "MENGHUBUNGI...", `Mencari http://${ip}/telemetry...`, true);
+
+      wifiPollTimer = setInterval(async () => {
+        try {
+          const controller = new AbortController();
+          const timeoutId = setTimeout(() => controller.abort(), 600);
+          const res = await fetch(`http://${ip}/telemetry`, { signal: controller.signal });
+          clearTimeout(timeoutId);
+
+          if (res.ok) {
+            const data = await res.json();
+            updateHardwareUI(true, `STESEN 01: TERHUBUNG (${ip})`, "Data telemetri streaming langsung daripada Wi-Fi REST API");
+            applyHardwareData(data);
+          }
+        } catch (err) {
+          updateHardwareUI(false, "TERPUTUS", `Tidak dapat menghubungi http://${ip}/telemetry. Pastikan laptop/telefon tersambung ke Wi-Fi ESP32.`, true);
+        }
+      }, 250);
+    }
+
+    // =========================================================================
+    // FIREBASE CLOUD REALTIME SYNCHRONIZATION (REST SSE EVENTSTREAM)
+    // =========================================================================
+    let isFirebaseConnected = false;
+    let firebaseEventSource = null;
+    const FIREBASE_DB_URL = "https://smkbanggisegak-default-rtdb.asia-southeast1.firebasedatabase.app";
+
+    function toggleFirebaseSync() {
+      if (isFirebaseConnected) {
+        if (firebaseEventSource) {
+          firebaseEventSource.close();
+          firebaseEventSource = null;
+        }
+        isFirebaseConnected = false;
+        const txt = document.getElementById('btnConnectFirebaseText');
+        const dot = document.getElementById('firebaseDot');
+        if (txt) txt.innerText = "Sambung Cloud";
+        if (dot) dot.className = "w-1.5 h-1.5 rounded-full bg-[#FF842B]";
+        updateHardwareUI(false, "MOD SIMULASI", "Klik 'Sambung Cloud' untuk menyelaraskan dengan ESP32.");
+        renderPushupSlots();
+        return;
+      }
+
+      isFirebaseConnected = true;
+      const txt = document.getElementById('btnConnectFirebaseText');
+      const dot = document.getElementById('firebaseDot');
+      if (txt) txt.innerText = "Cloud Aktif";
+      if (dot) dot.className = "w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse";
+      updateHardwareUI(true, "STESEN 01: TERHUBUNG", "ESP32 Aktif & Diselaraskan melalui Firebase Cloud");
+      renderPushupSlots();
+
+      try {
+        firebaseEventSource = new EventSource(`${FIREBASE_DB_URL}/stations/station_1.json`);
+        firebaseEventSource.addEventListener('put', (e) => {
+          try {
+            const res = JSON.parse(e.data);
+            if (res && res.data) {
+              applyHardwareData(res.data);
+            } else if (res && typeof res.reps !== "undefined") {
+              applyHardwareData(res);
+            }
+          } catch (err) {}
+        });
+        firebaseEventSource.onerror = () => {
+          // Fallback poll berkala jika EventSource terputus
+          fetch(`${FIREBASE_DB_URL}/stations/station_1.json`)
+            .then(r => r.json())
+            .then(data => { if (data) applyHardwareData(data); })
+            .catch(() => {});
+        };
+      } catch (err) {
+        console.error("Firebase SSE Error:", err);
+      }
+    }
+
+    function parseHardwarePacket(str) {
+      if (!str.startsWith("{") || !str.endsWith("}")) return;
+      try {
+        const data = JSON.parse(str);
+        applyHardwareData(data);
+      } catch (e) {}
+    }
+
+    function applyHardwareData(data) {
+      const slot = pushupSlots[0];
+      if (!slot) return;
+
+      // Kemas kini jarak dan sentuhan dada fizikal
+      if (typeof data.dist !== "undefined") {
+        slot.dist = parseFloat(data.dist).toFixed(1);
+      }
+      slot.isDown = !!data.isDown;
+
+      // Kemas kini ulangan fizikal langsung daripada sensor
+      if (typeof data.reps !== "undefined") {
+        const r = parseInt(data.reps) || 0;
+        if (r > lastHardwareRep) {
+          playBeep(987.77, 0.08, 'sine'); // Bip lembut harmoni (B5)
+        }
+        lastHardwareRep = r;
+        slot.reps = r;
+      }
+
+      // Selaraskan status ujian jika ESP32 sedang mengira masa
+      if (data.state === "ACTIVE" && typeof data.timeLeft === "number") {
+        sessionEngine.isActive = true;
+        
+        // Mulakan timer countdown tempatan jika belum berjalan
+        if (!sessionEngine.timerId) {
+          sessionEngine.timeRemaining = data.timeLeft;
+          updatePushupClock();
+          sessionEngine.timerId = setInterval(() => {
+            sessionEngine.timeRemaining--;
+            updatePushupClock();
+            if (sessionEngine.timeRemaining <= 0) {
+              finishPushupSession();
+            }
+          }, 1000);
+        } else {
+          // Hanya selaraskan jika beza melebihi 1 saat untuk elak timer melompat/stutter
+          if (Math.abs(sessionEngine.timeRemaining - data.timeLeft) > 1) {
+            sessionEngine.timeRemaining = data.timeLeft;
+            updatePushupClock();
+          }
+        }
+
+        const st = document.getElementById('stationClockStatus');
+        if (st) {
+          st.innerText = "UJIAN AKTIF • SINKRONISASI ESP32";
+          st.className = "text-xs font-bold text-[#FF842B] animate-pulse";
+        }
+      } else if (data.state === "COUNTDOWN") {
+        const st = document.getElementById('stationClockStatus');
+        if (st) {
+          st.innerText = "BERSEDIA • KIRAAN UNDUR 3... 2... 1...";
+          st.className = "text-xs font-bold text-[#38BDF8] animate-pulse";
+        }
+      } else if (data.state === "READY") {
+        if (sessionEngine.timerId) {
+          clearInterval(sessionEngine.timerId);
+          sessionEngine.timerId = null;
+        }
+        sessionEngine.isActive = false;
+        sessionEngine.timeRemaining = sessionEngine.duration;
+        updatePushupClock();
+        const st = document.getElementById('stationClockStatus');
+        if (st) {
+          st.innerText = "SEDIA • SENSOR MENGESAN";
+          st.className = "text-xs font-bold text-[#38BDF8]";
+        }
+      } else if (data.state === "SUMMARY") {
+        if (sessionEngine.timerId) {
+          clearInterval(sessionEngine.timerId);
+          sessionEngine.timerId = null;
+        }
+        sessionEngine.isActive = false;
+        sessionEngine.timeRemaining = 0;
+        updatePushupClock();
+        const st = document.getElementById('stationClockStatus');
+        if (st) {
+          st.innerText = `SELESAI (${data.grade || 'TAMAT'})`;
+          st.className = "text-xs font-bold text-[#38BDF8]";
+        }
+      }
+
+      renderPushupSlots();
+      renderPushupTimeline();
+    }
+
+    function renderAll() {
+      renderAnalyticsVisuals();
+      renderPushupSlots();
+      renderPushupTimeline();
+      renderStudentDirectory();
+      renderStudentDossier(selectedStudentId);
+    }
+
+    // =========================================================================
+    // PROGRESSIVE WEB APP (PWA) INSTALL & SERVICE WORKER HANDLER
+    // =========================================================================
+    let deferredPrompt = null;
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      const btn = document.getElementById('pwaInstallBtn');
+      if (btn) btn.classList.remove('hidden');
+    });
+
+    async function installPWA() {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        const { outcome } = await deferredPrompt.userChoice;
+        if (outcome === 'accepted') {
+          console.log('[PWA] Pengguna memasang aplikasi ke telefon/desktop!');
+        }
+        deferredPrompt = null;
+        const btn = document.getElementById('pwaInstallBtn');
+        if (btn) btn.classList.add('hidden');
+      }
+    }
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch((err) => {
+          console.log('[PWA Service Worker] Pendaftaran terhad dalam mod fail tempatan:', err);
+        });
+      });
+    }
+
+    // Initialize System with Stations Module (Modul Ujian) by default
+    renderAll();
+    switchNav('stations');
+
+    // Auto-Connect Firebase serta-merta sebaik sahaja laman dibuka
+    window.addEventListener('DOMContentLoaded', () => {
+      console.log('[Cloud Auto-Sync] Mengaktifkan sambungan Firebase Realtime Database secara automatik...');
+      setTimeout(() => {
+        if (!isFirebaseConnected) {
+          toggleFirebaseSync();
+        }
+      }, 200);
+    });
+  </script>
+</body>
+</html>

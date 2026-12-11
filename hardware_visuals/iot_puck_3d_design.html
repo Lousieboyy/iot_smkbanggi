@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reka Bentuk 3D Perumah IoT Sensor Puck • SMK Banggi</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700;800&display=swap');
+    
+    :root {
+      --bg-shell: #090D14;
+      --bg-panel: #111726;
+      --bg-inner: #161F33;
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --border-focus: #38BDF8;
+      --accent-cyan: #38BDF8;
+      --accent-orange: #FF842B;
+      --text-main: #F8FAFC;
+      --text-muted: #94A3B8;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: var(--bg-shell);
+      color: var(--text-main);
+      user-select: none;
+      overflow-x: hidden;
+    }
+
+    .font-mono-num {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    input[type=range] {
+      -webkit-appearance: none;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 9999px;
+      height: 6px;
+    }
+    input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      height: 18px;
+      width: 18px;
+      border-radius: 50%;
+      background: #38BDF8;
+      cursor: pointer;
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.5);
+    }
+
+    canvas {
+      cursor: grab;
+    }
+    canvas:active {
+      cursor: grabbing;
+    }
+  </style>
+</head>
+<body class="min-h-screen p-3 md:p-6 flex flex-col justify-between">
+
+  <!-- Header -->
+  <header class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[var(--border-subtle)] max-w-7xl mx-auto w-full">
+    <div class="flex items-center gap-3">
+      <div class="w-10 h-10 rounded-xl bg-[var(--bg-panel)] border border-[var(--border-subtle)] flex items-center justify-center font-mono-num font-black text-sm text-[var(--accent-cyan)] shadow-md">
+        3D
+      </div>
+      <div>
+        <h1 class="text-base md:text-lg font-extrabold uppercase tracking-tight text-[var(--text-main)] flex items-center gap-2">
+          <span>PELAN REKA BENTUK 3D: PUCK SENSOR IOT</span>
+          <span class="text-[10px] font-mono-num px-2 py-0.5 rounded bg-[var(--accent-cyan)]/15 text-[var(--accent-cyan)] font-bold">REV 2.5</span>
+        </h1>
+        <p class="text-xs text-[var(--text-muted)] font-mono-num">
+          Paparan Menghadap Ke Atas (Upward Display) • Bateri 18650 Li-ion • Sensor Ultrasonik HC-SR04 • USB-C
+        </p>
+      </div>
+    </div>
+
+    <!-- Mode Selector Tabs -->
+    <div class="flex items-center bg-[var(--bg-panel)] p-1 rounded-xl border border-[var(--border-subtle)] text-xs font-mono-num">
+      <button onclick="switchTab('interactive')" id="tabBtnInteractive" class="px-3 py-1.5 rounded-lg bg-[var(--accent-cyan)] text-black font-bold transition">
+        Model 3D Interaktif
+      </button>
+      <button onclick="switchTab('render')" id="tabBtnRender" class="px-3 py-1.5 rounded-lg text-[var(--text-muted)] hover:text-white transition">
+        Render Produk Studio
+      </button>
+      <button onclick="switchTab('circuit')" id="tabBtnCircuit" class="px-3 py-1.5 rounded-lg text-[var(--text-muted)] hover:text-white transition">
+        Litar Kuasa Bateri
+      </button>
+    </div>
+  </header>
+
+  <!-- TAB 1: INTERACTIVE 3D EXPLODED VIEW -->
+  <div id="tabInteractive" class="flex-1 max-w-7xl mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-4 my-4 items-stretch">
+
+    <!-- 3D Viewport Column (8 Cols) -->
+    <div class="lg:col-span-8 bg-[var(--bg-panel)] border border-[var(--border-subtle)] rounded-2xl p-3 flex flex-col justify-between relative shadow-2xl overflow-hidden min-h-[480px]">
+      
+      <!-- Top Viewport Controls Bar -->
+      <div class="flex flex-wrap items-center justify-between gap-2 z-10 bg-[var(--bg-shell)]/85 backdrop-blur-md p-2 rounded-xl border border-[var(--border-subtle)] text-xs font-mono-num">
+        <div class="flex items-center gap-1.5">
+          <span class="text-[10px] text-[var(--text-muted)] uppercase tracking-wider mr-1">Pandangan:</span>
+          <button onclick="setViewPreset('iso')" class="px-2.5 py-1 rounded bg-[var(--bg-inner)] text-[var(--accent-cyan)] font-bold hover:bg-[var(--accent-cyan)] hover:text-black transition">Isometrik</button>
+          <button onclick="setViewPreset('top')" class="px-2.5 py-1 rounded bg-[var(--bg-inner)] text-[var(--text-muted)] hover:text-white transition">Atas (Atlet)</button>
+          <button onclick="setViewPreset('side')" class="px-2.5 py-1 rounded bg-[var(--bg-inner)] text-[var(--text-muted)] hover:text-white transition">Sisi (Keratan)</button>
+          <button onclick="setViewPreset('front')" class="px-2.5 py-1 rounded bg-[var(--bg-inner)] text-[var(--text-muted)] hover:text-white transition">Hadapan</button>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button onclick="toggleAutoRotate()" id="btnAutoRotate" class="px-2.5 py-1 rounded bg-[var(--accent-cyan)]/15 border border-[var(--accent-cyan)]/30 text-[var(--accent-cyan)] font-bold transition text-[11px]">
+            Putaran: ON
+          </button>
+          <label class="flex items-center gap-1 cursor-pointer text-[11px] text-[var(--text-muted)]">
+            <input type="checkbox" id="chkWireframe" onchange="redrawCanvas()" class="accent-[var(--accent-cyan)]" />
+            <span>X-Ray</span>
+          </label>
+          <label class="flex items-center gap-1 cursor-pointer text-[11px] text-[var(--text-muted)]">
+            <input type="checkbox" id="chkLabels" checked onchange="redrawCanvas()" class="accent-[var(--accent-cyan)]" />
+            <span>Label</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Interactive 3D Canvas -->
+      <div class="flex-1 relative flex items-center justify-center my-2">
+        <canvas id="puckCanvas" class="w-full h-full block rounded-xl"></canvas>
+        <div class="absolute bottom-2 left-2 text-[10px] font-mono-num text-[var(--text-muted)] bg-[var(--bg-shell)]/80 px-2.5 py-1 rounded border border-[var(--border-subtle)] pointer-events-none">
+          Klik & seret untuk putar 360° • Skrol untuk zum • Klik lapisan di sebelah kanan untuk fokus
+        </div>
+      </div>
+
+      <!-- Exploded View Slider Bar -->
+      <div class="bg-[var(--bg-inner)] p-3 rounded-xl border border-[var(--border-subtle)] flex items-center gap-4 z-10">
+        <div class="text-xs font-mono-num font-bold text-[var(--text-main)] whitespace-nowrap flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-[var(--accent-cyan)]"></span>
+          <span>KERATAN TERCERAI (EXPLODED VIEW):</span>
+        </div>
+        <input type="range" id="explodeSlider" min="0" max="100" value="30" oninput="onExplodeChange(this.value)" class="flex-1 cursor-pointer" />
+        <span id="explodeValue" class="text-xs font-mono-num font-bold text-[var(--accent-cyan)] w-12 text-right">30%</span>
+      </div>
+
+    </div>
+
+    <!-- Technical Specs & Component Hierarchy (4 Cols) -->
+    <div class="lg:col-span-4 flex flex-col gap-3 justify-between">
+      
+      <!-- Component Layer Stack Inspector -->
+      <div class="bg-[var(--bg-panel)] border border-[var(--border-subtle)] rounded-2xl p-4 flex-1 flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between pb-2 border-b border-[var(--border-subtle)] mb-3">
+            <h2 class="text-xs font-bold font-mono-num uppercase tracking-wider text-[var(--text-main)]">
+              SUSUN ATUR LAPISAN (LAYER STACK)
+            </h2>
+            <span class="text-[10px] font-mono-num text-[var(--accent-cyan)] font-bold">5 LAPISAN</span>
+          </div>
+
+          <div class="space-y-2 text-xs font-mono-num">
+            
+            <!-- Layer 4: Top Lid -->
+            <div class="p-2.5 rounded-xl bg-[var(--bg-inner)] border border-[var(--border-subtle)] hover:border-[var(--accent-cyan)] transition cursor-pointer" onclick="highlightLayer(4)">
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-[var(--text-main)]">LAPISAN 4: PENUTUP ATAS (TOP SHELL)</span>
+                <span class="text-[9px] px-1.5 py-0.2 rounded bg-neutral-800 text-neutral-300">PLA / PETG</span>
+              </div>
+              <p class="text-[10px] text-[var(--text-muted)] mt-1 font-sans">
+                Tetingkap bezel OLED ke atas, 2x gelang pemegang HC-SR04, jeriji pengudaraan audio buzzer.
+              </p>
+            </div>
+
+            <!-- Layer 3: Upward Display & Sensor Core -->
+            <div class="p-2.5 rounded-xl bg-[var(--bg-inner)] border border-[var(--border-subtle)] hover:border-[var(--accent-cyan)] transition cursor-pointer" onclick="highlightLayer(3)">
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-[var(--accent-cyan)]">LAPISAN 3: SENSOR & OLED MENGHADAP ATAS</span>
+                <span class="text-[9px] px-1.5 py-0.2 rounded bg-[var(--accent-cyan)]/20 text-[var(--accent-cyan)]">0.96" + HC-SR04</span>
+              </div>
+              <p class="text-[10px] text-[var(--text-muted)] mt-1 font-sans">
+                Paparan OLED SSD1306 menghadap tepat ke mata atlet di atas lantai; transduser ultrasonik mengesan dada (&le; 4.0 cm).
+              </p>
+            </div>
+
+            <!-- Layer 2: ESP32 MCU & Audio -->
+            <div class="p-2.5 rounded-xl bg-[var(--bg-inner)] border border-[var(--border-subtle)] hover:border-[var(--accent-cyan)] transition cursor-pointer" onclick="highlightLayer(2)">
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-[var(--text-main)]">LAPISAN 2: MIKROPENGAWAL & BUZZER</span>
+                <span class="text-[9px] px-1.5 py-0.2 rounded bg-neutral-800 text-neutral-300">ESP32 38-PIN</span>
+              </div>
+              <p class="text-[10px] text-[var(--text-muted)] mt-1 font-sans">
+                Modul ESP32 DevKitC dipasang mendatar. 5V Active Buzzer di ruang resonans piezo (Amaran 650ms & Wisel 60s).
+              </p>
+            </div>
+
+            <!-- Layer 1: Power & Battery Bay -->
+            <div class="p-2.5 rounded-xl bg-[var(--bg-inner)] border border-[var(--border-subtle)] hover:border-[var(--accent-orange)] transition cursor-pointer" onclick="highlightLayer(1)">
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-[var(--accent-orange)]">LAPISAN 1: PEK BATERI & PENGECAS USB-C</span>
+                <span class="text-[9px] px-1.5 py-0.2 rounded bg-[var(--accent-orange)]/20 text-[var(--accent-orange)]">18650 3.7V</span>
+              </div>
+              <p class="text-[10px] text-[var(--text-muted)] mt-1 font-sans">
+                Sel 18650 Li-ion (2600mAh), pengecas TP4056 dengan port USB-C di sisi, modul booster 5V DC-DC & suis togol.
+              </p>
+            </div>
+
+            <!-- Layer 0: Bottom Base -->
+            <div class="p-2.5 rounded-xl bg-[var(--bg-inner)] border border-[var(--border-subtle)] hover:border-[var(--accent-cyan)] transition cursor-pointer" onclick="highlightLayer(0)">
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-[var(--text-main)]">LAPISAN 0: TAPAK PERUMAH (BASEPLATE)</span>
+                <span class="text-[9px] px-1.5 py-0.2 rounded bg-neutral-800 text-neutral-300">ANTI-GELINCIR</span>
+              </div>
+              <p class="text-[10px] text-[var(--text-muted)] mt-1 font-sans">
+                Tapak getah silikon / span EVA untuk kestabilan di lantai gimnasium. 4x tiang skru tembaga M3.
+              </p>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Physical Dimensions Spec Box -->
+        <div class="mt-3 pt-3 border-t border-[var(--border-subtle)]">
+          <div class="grid grid-cols-3 gap-2 text-center text-xs font-mono-num">
+            <div class="bg-[var(--bg-inner)] p-2 rounded-lg border border-[var(--border-subtle)]">
+              <div class="text-[9px] text-[var(--text-muted)]">PANJANG</div>
+              <div class="font-bold text-[var(--text-main)] text-sm">120 mm</div>
+            </div>
+            <div class="bg-[var(--bg-inner)] p-2 rounded-lg border border-[var(--border-subtle)]">
+              <div class="text-[9px] text-[var(--text-muted)]">LEBAR</div>
+              <div class="font-bold text-[var(--text-main)] text-sm">80 mm</div>
+            </div>
+            <div class="bg-[var(--bg-inner)] p-2 rounded-lg border border-[var(--border-subtle)]">
+              <div class="text-[9px] text-[var(--text-muted)]">TINGGI</div>
+              <div class="font-bold text-[var(--accent-cyan)] text-sm">32 mm</div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- 3D Print & Hardware Bill of Materials (BOM) -->
+      <div class="bg-[var(--bg-panel)] border border-[var(--border-subtle)] rounded-2xl p-4 text-xs font-mono-num">
+        <div class="flex items-center justify-between pb-2 border-b border-[var(--border-subtle)] mb-2">
+          <span class="font-bold uppercase tracking-wider text-[var(--text-main)]">PARAMETER CETAKAN 3D (STL)</span>
+          <span class="text-[9px] text-[var(--accent-cyan)]">FDM 0.2mm</span>
+        </div>
+        <div class="grid grid-cols-2 gap-2 text-[11px]">
+          <div>
+            <span class="text-[var(--text-muted)]">Ketebalan Dinding:</span>
+            <span class="font-bold text-[var(--text-main)] ml-1">2.0 mm (4 Perimeter)</span>
+          </div>
+          <div>
+            <span class="text-[var(--text-muted)]">Infill Kepadatan:</span>
+            <span class="font-bold text-[var(--text-main)] ml-1">25% Gyroid</span>
+          </div>
+          <div>
+            <span class="text-[var(--text-muted)]">Bahan Disyorkan:</span>
+            <span class="font-bold text-[var(--text-main)] ml-1">PETG / Matte PLA</span>
+          </div>
+          <div>
+            <span class="text-[var(--text-muted)]">Jangka Hayat Bateri:</span>
+            <span class="font-bold text-[var(--accent-orange)] ml-1">~8 Jam Berterusan</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- TAB 2: PHOTOREALISTIC 3D CAD STUDIO RENDER -->
+  <div id="tabRender" class="hidden flex-1 max-w-7xl mx-auto w-full my-4">
+    <div class="bg-[var(--bg-panel)] border border-[var(--border-subtle)] rounded-2xl p-5 flex flex-col lg:flex-row gap-6 items-center shadow-2xl">
+      <div class="flex-1 w-full overflow-hidden rounded-xl border border-[var(--border-subtle)] shadow-inner bg-black">
+        <img src="pushup_sensor_puck_cad_render_1795318610629.jpg" alt="3D CAD Render of Push-Up IoT Sensor Puck" class="w-full h-auto object-cover rounded-xl" />
+      </div>
+      <div class="w-full lg:w-[420px] flex flex-col justify-between space-y-4 text-xs font-mono-num">
+        <div>
+          <span class="text-[10px] uppercase tracking-wider text-[var(--accent-cyan)] font-bold">HASIL RENDER CAD STUDIO</span>
+          <h2 class="text-xl font-bold font-sans text-white mt-1">Prototaip Puck Lantai Kompak</h2>
+          <p class="text-xs text-[var(--text-muted)] font-sans mt-2 leading-relaxed">
+            Visualisasi perumah perkakasan sebenar dengan potongan keratan teknikal (*cutaway section*) menunjukkan integrasi sel bateri 18650, modul litar mikropengawal, dan port pengecasan pantas USB-C di sisi.
+          </p>
+        </div>
+
+        <div class="space-y-2 border-t border-[var(--border-subtle)] pt-3">
+          <div class="flex items-start gap-2">
+            <span class="w-2 h-2 rounded-full bg-[var(--accent-cyan)] mt-1 flex-shrink-0"></span>
+            <div>
+              <strong class="text-white">Paparan Menghadap Ke Atas:</strong>
+              <div class="text-[11px] text-[var(--text-muted)] font-sans">Skrin OLED 0.96" menyala jelas dengan "REPS: 32" dan "TIME: 45s", membolehkan atlet memantau skor mereka terus dari lantai.</div>
+            </div>
+          </div>
+          <div class="flex items-start gap-2">
+            <span class="w-2 h-2 rounded-full bg-[var(--accent-cyan)] mt-1 flex-shrink-0"></span>
+            <div>
+              <strong class="text-white">Sensor Ultrasonik Ke Atas:</strong>
+              <div class="text-[11px] text-[var(--text-muted)] font-sans">Sepasang transduser HC-SR04 mengukur jarak dada tepat dari aras lantai (ambang &le; 4.0 cm).</div>
+            </div>
+          </div>
+          <div class="flex items-start gap-2">
+            <span class="w-2 h-2 rounded-full bg-[var(--accent-orange)] mt-1 flex-shrink-0"></span>
+            <div>
+              <strong class="text-white">Pek Bateri 18650 & Port USB-C:</strong>
+              <div class="text-[11px] text-[var(--text-muted)] font-sans">Kapasiti 2600mAh memberikan ketahanan lebih 8 jam untuk kegunaan ujian SEGAK satu sekolah tanpa kabel.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="p-3 rounded-xl bg-[var(--bg-inner)] border border-[var(--border-subtle)] flex items-center justify-between text-[11px]">
+          <span class="text-[var(--text-muted)]">Fail Imej Resolusi Tinggi:</span>
+          <a href="pushup_sensor_puck_cad_render_1795318610629.jpg" target="_blank" class="text-[var(--accent-cyan)] font-bold hover:underline">Buka Imej Penuh &rarr;</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 3: CIRCUIT & BATTERY POWER SCHEMATIC -->
+  <div id="tabCircuit" class="hidden flex-1 max-w-7xl mx-auto w-full my-4">
+    <div class="bg-[var(--bg-panel)] border border-[var(--border-subtle)] rounded-2xl p-5 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between pb-3 border-b border-[var(--border-subtle)]">
+        <div>
+          <h2 class="text-base font-bold font-sans uppercase tracking-tight text-white">SKEMATIK PENDAWAIAN BEKALAN KUASA BATERI MANDIRI</h2>
+          <p class="text-xs text-[var(--text-muted)] font-mono-num">Integrasi Bateri Li-ion 3.7V + Pengecas TP4056 USB-C + Step-Up 5V + ESP32 DevKitC</p>
+        </div>
+        <span class="text-xs font-mono-num font-bold text-[var(--accent-orange)] bg-[var(--accent-orange)]/15 px-3 py-1 rounded-full">5V DC STABIL</span>
+      </div>
+
+      <!-- Schematic Diagram Box -->
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-4 text-xs font-mono-num">
+        
+        <!-- Block 1: 18650 Battery -->
+        <div class="bg-[var(--bg-inner)] p-4 rounded-xl border border-[var(--border-subtle)] flex flex-col justify-between">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-[var(--accent-orange)]">[1] SEL 18650</span>
+            <span class="text-[9px] px-1.5 py-0.5 rounded bg-neutral-800 text-neutral-300">3.7V Li-ion</span>
+          </div>
+          <div class="my-3 space-y-1 text-[11px]">
+            <div>Kutub Positif (+) &rarr; B+ (TP4056)</div>
+            <div>Kutub Negatif (-) &rarr; B- (TP4056)</div>
+            <div class="text-[10px] text-[var(--text-muted)] font-sans mt-2">Kapasiti: 2600 - 3000 mAh (Lebih 8 jam sesi ujian padang).</div>
+          </div>
+          <div class="text-[9px] text-[var(--accent-orange)] font-bold">SUMBER TENAGA UTAMA</div>
+        </div>
+
+        <!-- Block 2: TP4056 Charger -->
+        <div class="bg-[var(--bg-inner)] p-4 rounded-xl border border-[var(--border-subtle)] flex flex-col justify-between">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-[var(--accent-cyan)]">[2] TP4056 PENGECAS</span>
+            <span class="text-[9px] px-1.5 py-0.5 rounded bg-neutral-800 text-neutral-300">USB-C</span>
+          </div>
+          <div class="my-3 space-y-1 text-[11px]">
+            <div>Input: Port USB-C (5V DC)</div>
+            <div>B+ / B- &rarr; Sel Bateri 18650</div>
+            <div>OUT+ &rarr; Suis Toggle (SPDT)</div>
+            <div>OUT- &rarr; GND Sistem</div>
+          </div>
+          <div class="text-[9px] text-[var(--accent-cyan)] font-bold">PERLINDUNGAN OVERCHARGE</div>
+        </div>
+
+        <!-- Block 3: 5V Step-Up Booster -->
+        <div class="bg-[var(--bg-inner)] p-4 rounded-xl border border-[var(--border-subtle)] flex flex-col justify-between">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-amber-400">[3] STEP-UP BOOSTER</span>
+            <span class="text-[9px] px-1.5 py-0.5 rounded bg-neutral-800 text-neutral-300">3.7V &rarr; 5.0V</span>
+          </div>
+          <div class="my-3 space-y-1 text-[11px]">
+            <div>VIN+ &rarr; Dari Suis Kuasa</div>
+            <div>VIN- &rarr; GND (OUT- TP4056)</div>
+            <div>VOUT+ &rarr; Rel Kuasa 5V (ESP32/Sensor)</div>
+            <div>VOUT- &rarr; GND Bersama</div>
+          </div>
+          <div class="text-[9px] text-amber-400 font-bold">BEKALAN 5V STABIL</div>
+        </div>
+
+        <!-- Block 4: System Peripherals -->
+        <div class="bg-[var(--bg-inner)] p-4 rounded-xl border border-[var(--border-subtle)] flex flex-col justify-between">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-emerald-400">[4] PERANTI BEBAN</span>
+            <span class="text-[9px] px-1.5 py-0.5 rounded bg-neutral-800 text-neutral-300">ESP32 + SENSOR</span>
+          </div>
+          <div class="my-3 space-y-1 text-[11px]">
+            <div>ESP32 38-Pin: Pin 5V & GND</div>
+            <div>HC-SR04: VCC (5V) & Trig/Echo</div>
+            <div>OLED 0.96": VCC (3.3V/5V) & I2C</div>
+            <div>Buzzer 5V: Pin D4 & GND</div>
+          </div>
+          <div class="text-[9px] text-emerald-400 font-bold">OPERASI LAPANGAN PENUH</div>
+        </div>
+
+      </div>
+
+      <!-- Instructions Checklist -->
+      <div class="p-4 rounded-xl bg-[var(--bg-inner)] border border-[var(--border-subtle)] text-xs font-mono-num space-y-2">
+        <div class="font-bold text-white flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-[var(--accent-cyan)]"></span>
+          <span>LANGKAH KESELAMATAN & PETUA PEMASANGAN:</span>
+        </div>
+        <ul class="list-disc pl-5 space-y-1 text-[11px] text-[var(--text-muted)] font-sans">
+          <li>Gunakan pemegang bateri 18650 berkualiti dengan spring tembaga yang kukuh untuk mengelakkan litar terputus akibat gegaran ketika tekan tubi.</li>
+          <li>Pastikan modul TP4056 yang digunakan mempunyai cip perlindungan dwi (*Battery Protection IC* DW01A + 8205A) bagi melindungi sel daripada lebih cas (*overcharge*) atau lebih nyahcas (*over-discharge* &lt; 2.5V).</li>
+          <li>Letakkan suis togol kuasa pada bahagian sisi perumah supaya mudah diakses oleh guru/penguji tanpa perlu membuka penutup.</li>
+          <li>Port USB-C di sisi membolehkan puck dicas menggunakan mana-mana pengecas telefon pintar standard atau powerbank.</li>
+        </ul>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="pt-3 border-t border-[var(--border-subtle)] max-w-7xl mx-auto w-full flex flex-wrap items-center justify-between gap-2 text-xs font-mono-num text-[var(--text-muted)]">
+    <div>
+      SMK Banggi • Penyelidikan Inovasi Sensor Ujian SEGAK KPM (Muhammad Amin bin Razak)
+    </div>
+    <div class="text-[var(--accent-cyan)]">
+      Puck ID: STN-01-HW-MASTER
+    </div>
+  </footer>
+
+  <!-- 3D Canvas Projection Engine (Pure Vanilla JavaScript, Zero External CDN) -->
+  <script>
+    const canvas = document.getElementById('puckCanvas');
+    const ctx = canvas.getContext('2d');
+
+    // Tab Switching
+    function switchTab(tabId) {
+      document.getElementById('tabInteractive').classList.add('hidden');
+      document.getElementById('tabRender').classList.add('hidden');
+      document.getElementById('tabCircuit').classList.add('hidden');
+
+      document.getElementById('tabBtnInteractive').className = "px-3 py-1.5 rounded-lg text-[var(--text-muted)] hover:text-white transition";
+      document.getElementById('tabBtnRender').className = "px-3 py-1.5 rounded-lg text-[var(--text-muted)] hover:text-white transition";
+      document.getElementById('tabBtnCircuit').className = "px-3 py-1.5 rounded-lg text-[var(--text-muted)] hover:text-white transition";
+
+      if (tabId === 'interactive') {
+        document.getElementById('tabInteractive').classList.remove('hidden');
+        document.getElementById('tabBtnInteractive').className = "px-3 py-1.5 rounded-lg bg-[var(--accent-cyan)] text-black font-bold transition";
+        resizeCanvas();
+      } else if (tabId === 'render') {
+        document.getElementById('tabRender').classList.remove('hidden');
+        document.getElementById('tabBtnRender').className = "px-3 py-1.5 rounded-lg bg-[var(--accent-cyan)] text-black font-bold transition";
+      } else if (tabId === 'circuit') {
+        document.getElementById('tabCircuit').classList.remove('hidden');
+        document.getElementById('tabBtnCircuit').className = "px-3 py-1.5 rounded-lg bg-[var(--accent-cyan)] text-black font-bold transition";
+      }
+    }
+
+    // Canvas Size Handling
+    function resizeCanvas() {
+      if (!canvas || !canvas.parentElement) return;
+      const rect = canvas.parentElement.getBoundingClientRect();
+      canvas.width = rect.width * window.devicePixelRatio;
+      canvas.height = rect.height * window.devicePixelRatio;
+      ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
+      redrawCanvas();
+    }
+    window.addEventListener('resize', resizeCanvas);
+
+    // 3D Engine State
+    let rotX = 0.55;
+    let rotY = -0.65;
+    let zoom = 2.4;
+    let explodeProgress = 0.30;
+    let autoRotate = true;
+    let isDragging = false;
+    let lastMouseX = 0;
+    let lastMouseY = 0;
+    let activeHighlight = -1;
+
+    // Mouse Interaction
+    canvas.addEventListener('mousedown', (e) => {
+      isDragging = true;
+      autoRotate = false;
+      document.getElementById('btnAutoRotate').innerText = "Putaran: OFF";
+      document.getElementById('btnAutoRotate').className = "px-2.5 py-1 rounded bg-[var(--bg-inner)] text-[var(--text-muted)] font-bold transition text-[11px]";
+      lastMouseX = e.clientX;
+      lastMouseY = e.clientY;
+    });
+
+    window.addEventListener('mouseup', () => { isDragging = false; });
+
+    window.addEventListener('mousemove', (e) => {
+      if (!isDragging) return;
+      const dx = e.clientX - lastMouseX;
+      const dy = e.clientY - lastMouseY;
+      rotY += dx * 0.008;
+      rotX += dy * 0.008;
+      rotX = Math.max(-1.4, Math.min(1.4, rotX));
+      lastMouseX = e.clientX;
+      lastMouseY = e.clientY;
+      redrawCanvas();
+    });
+
+    canvas.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      zoom *= (e.deltaY > 0 ? 0.92 : 1.08);
+      zoom = Math.max(1.2, Math.min(5.0, zoom));
+      redrawCanvas();
+    });
+
+    // Touch Support
+    canvas.addEventListener('touchstart', (e) => {
+      if (e.touches.length === 1) {
+        isDragging = true;
+        autoRotate = false;
+        lastMouseX = e.touches[0].clientX;
+        lastMouseY = e.touches[0].clientY;
+      }
+    });
+
+    canvas.addEventListener('touchmove', (e) => {
+      if (!isDragging || e.touches.length !== 1) return;
+      const dx = e.touches[0].clientX - lastMouseX;
+      const dy = e.touches[0].clientY - lastMouseY;
+      rotY += dx * 0.008;
+      rotX += dy * 0.008;
+      rotX = Math.max(-1.4, Math.min(1.4, rotX));
+      lastMouseX = e.touches[0].clientX;
+      lastMouseY = e.touches[0].clientY;
+      redrawCanvas();
+    });
+
+    window.addEventListener('touchend', () => { isDragging = false; });
+
+    function toggleAutoRotate() {
+      autoRotate = !autoRotate;
+      const btn = document.getElementById('btnAutoRotate');
+      if (autoRotate) {
+        btn.innerText = "Putaran: ON";
+        btn.className = "px-2.5 py-1 rounded bg-[var(--accent-cyan)]/15 border border-[var(--accent-cyan)]/30 text-[var(--accent-cyan)] font-bold transition text-[11px]";
+      } else {
+        btn.innerText = "Putaran: OFF";
+        btn.className = "px-2.5 py-1 rounded bg-[var(--bg-inner)] text-[var(--text-muted)] font-bold transition text-[11px]";
+      }
+    }
+
+    function resetCamera() {
+      rotX = 0.55;
+      rotY = -0.65;
+      zoom = 2.4;
+      redrawCanvas();
+    }
+
+    function setViewPreset(preset) {
+      autoRotate = false;
+      document.getElementById('btnAutoRotate').innerText = "Putaran: OFF";
+      document.getElementById('btnAutoRotate').className = "px-2.5 py-1 rounded bg-[var(--bg-inner)] text-[var(--text-muted)] font-bold transition text-[11px]";
+      if (preset === 'iso') { rotX = 0.55; rotY = -0.65; }
+      else if (preset === 'top') { rotX = 1.45; rotY = 0; }
+      else if (preset === 'side') { rotX = 0.05; rotY = -1.57; }
+      else if (preset === 'front') { rotX = 0.05; rotY = 0; }
+      redrawCanvas();
+    }
+
+    function onExplodeChange(val) {
+      explodeProgress = val / 100.0;
+      document.getElementById('explodeValue').innerText = `${val}%`;
+      redrawCanvas();
+    }
+
+    function highlightLayer(lvl) {
+      if (activeHighlight === lvl) {
+        activeHighlight = -1;
+      } else {
+        activeHighlight = lvl;
+      }
+      redrawCanvas();
+    }
+
+    function project3D(x, y, z) {
+      const cosY = Math.cos(rotY), sinY = Math.sin(rotY);
+      const x1 = x * cosY + z * sinY;
+      const z1 = -x * sinY + z * cosY;
+
+      const cosX = Math.cos(rotX), sinX = Math.sin(rotX);
+      const y2 = y * cosX - z1 * sinX;
+      const z2 = y * sinX + z1 * cosX;
+
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const cx = rect.width / 2;
+      const cy = rect.height / 2;
+
+      return {
+        px: cx + x1 * zoom,
+        py: cy - y2 * zoom,
+        depth: z2
+      };
+    }
+
+    function draw3DBox(cx, cy, cz, w, h, d, colors, label = null, layerId = 0) {
+      const isWire = document.getElementById('chkWireframe')?.checked;
+      const isFaded = activeHighlight !== -1 && activeHighlight !== layerId;
+
+      const halfW = w / 2;
+      const halfH = h / 2;
+      const halfD = d / 2;
+
+      const v = [
+        { x: cx - halfW, y: cy - halfH, z: cz - halfD },
+        { x: cx + halfW, y: cy - halfH, z: cz - halfD },
+        { x: cx + halfW, y: cy - halfH, z: cz + halfD },
+        { x: cx - halfW, y: cy - halfH, z: cz + halfD },
+        { x: cx - halfW, y: cy + halfH, z: cz - halfD },
+        { x: cx + halfW, y: cy + halfH, z: cz - halfD },
+        { x: cx + halfW, y: cy + halfH, z: cz + halfD },
+        { x: cx - halfW, y: cy + halfH, z: cz + halfD }
+      ];
+
+      const p = v.map(pt => project3D(pt.x, pt.y, pt.z));
+
+      const faces = [
+        { indices: [4, 5, 6, 7], col: colors.top, normalY: 1 },
+        { indices: [0, 1, 2, 3], col: colors.bottom, normalY: -1 },
+        { indices: [3, 2, 6, 7], col: colors.front, normalZ: 1 },
+        { indices: [0, 1, 5, 4], col: colors.back, normalZ: -1 },
+        { indices: [1, 2, 6, 5], col: colors.right, normalX: 1 },
+        { indices: [0, 3, 7, 4], col: colors.left, normalX: -1 }
+      ];
+
+      faces.forEach(f => {
+        let avgDepth = 0;
+        f.indices.forEach(idx => avgDepth += p[idx].depth);
+        f.avgDepth = avgDepth / 4;
+      });
+      faces.sort((a, b) => a.avgDepth - b.avgDepth);
+
+      faces.forEach(f => {
+        ctx.beginPath();
+        ctx.moveTo(p[f.indices[0]].px, p[f.indices[0]].py);
+        for (let i = 1; i < 4; i++) {
+          ctx.lineTo(p[f.indices[i]].px, p[f.indices[i]].py);
+        }
+        ctx.closePath();
+
+        if (isWire) {
+          ctx.strokeStyle = isFaded ? 'rgba(56, 189, 248, 0.15)' : 'rgba(56, 189, 248, 0.7)';
+          ctx.lineWidth = 1;
+          ctx.stroke();
+        } else {
+          ctx.fillStyle = isFaded ? 'rgba(30, 41, 59, 0.4)' : f.col;
+          ctx.fill();
+          ctx.strokeStyle = isFaded ? 'rgba(255, 255, 255, 0.05)' : 'rgba(0, 0, 0, 0.3)';
+          ctx.lineWidth = 0.8;
+          ctx.stroke();
+        }
+      });
+
+      if (label && document.getElementById('chkLabels')?.checked && !isFaded) {
+        const topCenter = project3D(cx, cy + halfH + 2, cz);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = 'bold 9px "JetBrains Mono", monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText(label, topCenter.px, topCenter.py - 4);
+      }
+    }
+
+    function draw3DCylinder(cx, cy, cz, radius, height, color, label = null, layerId = 0, isHorizontal = false) {
+      const isWire = document.getElementById('chkWireframe')?.checked;
+      const isFaded = activeHighlight !== -1 && activeHighlight !== layerId;
+      const segments = 16;
+      const topPts = [];
+      const botPts = [];
+
+      for (let i = 0; i < segments; i++) {
+        const angle = (i / segments) * Math.PI * 2;
+        if (!isHorizontal) {
+          const x = cx + Math.cos(angle) * radius;
+          const z = cz + Math.sin(angle) * radius;
+          topPts.push(project3D(x, cy + height / 2, z));
+          botPts.push(project3D(x, cy - height / 2, z));
+        } else {
+          const y = cy + Math.cos(angle) * radius;
+          const z = cz + Math.sin(angle) * radius;
+          topPts.push(project3D(cx + height / 2, y, z));
+          botPts.push(project3D(cx - height / 2, y, z));
+        }
+      }
+
+      for (let i = 0; i < segments; i++) {
+        const next = (i + 1) % segments;
+        ctx.beginPath();
+        ctx.moveTo(botPts[i].px, botPts[i].py);
+        ctx.lineTo(topPts[i].px, topPts[i].py);
+        ctx.lineTo(topPts[next].px, topPts[next].py);
+        ctx.lineTo(botPts[next].px, botPts[next].py);
+        ctx.closePath();
+
+        if (isWire) {
+          ctx.strokeStyle = isFaded ? 'rgba(56, 189, 248, 0.15)' : 'rgba(56, 189, 248, 0.6)';
+          ctx.stroke();
+        } else {
+          ctx.fillStyle = isFaded ? 'rgba(30, 41, 59, 0.4)' : color;
+          ctx.fill();
+        }
+      }
+
+      ctx.beginPath();
+      ctx.moveTo(topPts[0].px, topPts[0].py);
+      for (let i = 1; i < segments; i++) ctx.lineTo(topPts[i].px, topPts[i].py);
+      ctx.closePath();
+      if (!isWire) {
+        ctx.fillStyle = isFaded ? 'rgba(30, 41, 59, 0.5)' : '#94A3B8';
+        ctx.fill();
+        ctx.strokeStyle = '#334155';
+        ctx.stroke();
+      }
+
+      if (label && document.getElementById('chkLabels')?.checked && !isFaded) {
+        const center = project3D(cx, cy + height / 2 + 3, cz);
+        ctx.fillStyle = '#38BDF8';
+        ctx.font = 'bold 9px "JetBrains Mono", monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText(label, center.px, center.py - 4);
+      }
+    }
+
+    function redrawCanvas() {
+      if (!canvas || !canvas.parentElement) return;
+      const rect = canvas.parentElement.getBoundingClientRect();
+      ctx.clearRect(0, 0, rect.width, rect.height);
+
+      const gridSize = 140;
+      const gridStep = 20;
+      const gridY = -25 - (explodeProgress * 25);
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.04)';
+      ctx.lineWidth = 1;
+
+      for (let gx = -gridSize; gx <= gridSize; gx += gridStep) {
+        const p1 = project3D(gx, gridY, -gridSize);
+        const p2 = project3D(gx, gridY, gridSize);
+        ctx.beginPath();
+        ctx.moveTo(p1.px, p1.py);
+        ctx.lineTo(p2.px, p2.py);
+        ctx.stroke();
+      }
+      for (let gz = -gridSize; gz <= gridSize; gz += gridStep) {
+        const p1 = project3D(-gridSize, gridY, gz);
+        const p2 = project3D(gridSize, gridY, gz);
+        ctx.beginPath();
+        ctx.moveTo(p1.px, p1.py);
+        ctx.lineTo(p2.px, p2.py);
+        ctx.stroke();
+      }
+
+      const yBase = -10 - (explodeProgress * 30);
+      const yPower = 0 - (explodeProgress * 10);
+      const yMCU = 12 + (explodeProgress * 15);
+      const ySensors = 24 + (explodeProgress * 40);
+      const yLid = 32 + (explodeProgress * 70);
+
+      // Layer 0: Bottom Baseplate & Feet
+      draw3DBox(0, yBase, 0, 80, 4, 120, {
+        top: '#1E293B', bottom: '#0F172A', front: '#1E293B', back: '#1E293B', left: '#1E293B', right: '#1E293B'
+      }, "0. TAPAK BASEPLATE (80x120mm)", 0);
+
+      const footOffsetW = 32, footOffsetD = 50;
+      draw3DCylinder(-footOffsetW, yBase - 3, -footOffsetD, 5, 2, '#38BDF8', null, 0);
+      draw3DCylinder(footOffsetW, yBase - 3, -footOffsetD, 5, 2, '#38BDF8', null, 0);
+      draw3DCylinder(-footOffsetW, yBase - 3, footOffsetD, 5, 2, '#38BDF8', null, 0);
+      draw3DCylinder(footOffsetW, yBase - 3, footOffsetD, 5, 2, '#38BDF8', null, 0);
+
+      // Layer 1: Power Subsystem (18650 Battery, TP4056, Booster, Switch)
+      draw3DCylinder(12, yPower, 0, 9, 65, '#2563EB', "1. BATERI 18650 (3.7V 2600mAh)", 1, true);
+      draw3DBox(-26, yPower, 30, 20, 3, 26, {
+        top: '#0284C7', bottom: '#0369A1', front: '#0284C7', back: '#0284C7', left: '#38BDF8', right: '#0284C7'
+      }, "TP4056 USB-C", 1);
+      draw3DBox(-26, yPower, -30, 18, 3, 22, {
+        top: '#B45309', bottom: '#92400E', front: '#D97706', back: '#D97706', left: '#D97706', right: '#D97706'
+      }, "BOOST 5V", 1);
+      draw3DBox(-40, yPower, 0, 4, 6, 12, {
+        top: '#FF842B', bottom: '#EA580C', front: '#FF842B', back: '#FF842B', left: '#FF842B', right: '#FF842B'
+      }, "SUIS KUASA", 1);
+
+      // Layer 2: ESP32 MCU & Buzzer
+      draw3DBox(0, yMCU, 0, 28, 4, 55, {
+        top: '#1E293B', bottom: '#0F172A', front: '#334155', back: '#334155', left: '#334155', right: '#334155'
+      }, "2. ESP32 DEVKITC (38-PIN)", 2);
+      draw3DBox(0, yMCU + 3, 10, 18, 2, 22, {
+        top: '#CBD5E1', bottom: '#94A3B8', front: '#E2E8F0', back: '#E2E8F0', left: '#E2E8F0', right: '#E2E8F0'
+      }, null, 2);
+      draw3DCylinder(-24, yMCU + 4, -20, 6, 8, '#0F172A', "BUZZER 5V", 2);
+
+      // Layer 3: Upward Display & Sensor Core
+      draw3DBox(0, ySensors, -25, 27, 2, 27, {
+        top: '#0369A1', bottom: '#0284C7', front: '#0284C7', back: '#0284C7', left: '#0284C7', right: '#0284C7'
+      }, "3. OLED HUD KE ATAS (SSD1306)", 3);
+      draw3DBox(0, ySensors + 1.5, -25, 24, 0.5, 22, {
+        top: '#38BDF8', bottom: '#0284C7', front: '#38BDF8', back: '#38BDF8', left: '#38BDF8', right: '#38BDF8'
+      }, null, 3);
+
+      const eyeSpacing = 16;
+      draw3DCylinder(-eyeSpacing, ySensors + 6, 25, 8, 12, '#94A3B8', "HC-SR04 (TRIG)", 3);
+      draw3DCylinder(eyeSpacing, ySensors + 6, 25, 8, 12, '#94A3B8', "HC-SR04 (ECHO)", 3);
+      draw3DBox(0, ySensors, 25, 45, 2, 20, {
+        top: '#1E3A8A', bottom: '#172554', front: '#1E40AF', back: '#1E40AF', left: '#1E40AF', right: '#1E40AF'
+      }, null, 3);
+
+      // Layer 4: Top Shell Enclosure
+      draw3DBox(0, yLid, 0, 80, 5, 120, {
+        top: '#1E293B', bottom: '#0F172A', front: '#334155', back: '#334155', left: '#334155', right: '#334155'
+      }, "4. PERUMAH ATAS (TOP ENCLOSURE)", 4);
+      draw3DBox(0, yLid + 3, -25, 28, 1, 28, {
+        top: '#0F172A', bottom: '#0F172A', front: '#38BDF8', back: '#38BDF8', left: '#38BDF8', right: '#38BDF8'
+      }, null, 4);
+      draw3DCylinder(-eyeSpacing, yLid + 3, 25, 9.5, 2, '#38BDF8', null, 4);
+      draw3DCylinder(eyeSpacing, yLid + 3, 25, 9.5, 2, '#38BDF8', null, 4);
+      draw3DCylinder(-24, yLid + 3, -20, 2.5, 1, '#FF842B', null, 4);
+    }
+
+    function animate() {
+      if (autoRotate) {
+        rotY += 0.005;
+        redrawCanvas();
+      }
+      requestAnimationFrame(animate);
+    }
+
+    setTimeout(() => {
+      resizeCanvas();
+      animate();
+    }, 100);
+  </script>
+</body>
+</html>
